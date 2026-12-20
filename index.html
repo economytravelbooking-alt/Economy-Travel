@@ -909,7 +909,6 @@ window.ET_CONFIG = {
      depart/return : التاريخ بصيغة YYYY-MM-DD
      price / childPrice : سعر الفرد وسعر الطفل بالعملة فوق
      badge      : الشريط الأحمر على الصورة (سيبة فاضي لو مش عايزه)
-     charterDates : تواريخ رحلات الشارتر اللي بتظهر تحت التواريخ
   */
   flights: [
     {
@@ -925,7 +924,6 @@ window.ET_CONFIG = {
       infantPrice: 900,
       scope: "domestic",
       badge: "شارتر",
-      charterDates: [],
       details: {
         flightNo: "ET 512", airline: "مصر للطيران", aircraft: "Airbus A320", duration: "1 س 25 د",
         departTime: "07:30", arriveTime: "08:55", baggage: "20 كجم",
@@ -944,7 +942,6 @@ window.ET_CONFIG = {
       infantPrice: 800,
       scope: "domestic",
       badge: "شارتر",
-      charterDates: [],
       details: {
         flightNo: "ET 508", airline: "النيل للطيران", aircraft: "Airbus A320", duration: "1 س 10 د",
         departTime: "09:15", arriveTime: "10:25", baggage: "20 كجم",
@@ -963,7 +960,6 @@ window.ET_CONFIG = {
       infantPrice: 2000,
       scope: "international",
       badge: "شارتر دولي",
-      charterDates: [],
       details: {
         flightNo: "ET 302", airline: "إير كايرو", aircraft: "Boeing 737-800", duration: "1 س 45 د",
         departTime: "13:40", arriveTime: "16:25", baggage: "23 كجم",
@@ -1480,8 +1476,6 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     }
     grid.innerHTML = list.map(function (f) {
       var badge = f.badge ? '<span class="fcard-badge' + (f.badge === "شارتر" ? "" : " alt") + '">' + esc(f.badge) + "</span>" : "";
-      var charter = (f.charterDates && f.charterDates.length)
-        ? '<div class="charter-note">' + icon("i-cal") + '<span>رحلات شارتر: <b>' + f.charterDates.map(esc).join(" • ") + "</b></span></div>" : "";
       return '' +
         '<article class="fcard" data-go="book/' + f.id + '" tabindex="0">' +
           '<div class="fcard-img"><img src="' + imgSrc(f) + '" alt="' + esc(f.toAr) + '" loading="lazy">' + badge + "</div>" +
@@ -1504,7 +1498,6 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
               (bagOf(f.details) ? '<div class="fcard-bag">' + icon("i-bag") + "<span>" + esc(bagOf(f.details)) + "</span></div>" : "") +
               (airOf(f.details) ? '<div class="fcard-bag fcard-air">' + icon("i-plane") + "<span>" + esc(airOf(f.details)) + "</span></div>" : "") +
             "</div>" : "") +
-            charter +
             '<div class="fcard-foot">' +
               '<div class="price"><small>يبدأ من / للفرد</small><b>' + Number(f.price).toLocaleString("en-US") + "<em>" + CUR + "</em></b></div>" +
               '<a class="btn btn-red" href="#book/' + f.id + '">احجز الآن</a>' +
