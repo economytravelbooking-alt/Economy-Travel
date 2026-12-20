@@ -1125,6 +1125,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
  "جرّب تغيّر المدينة أو التاريخ، أو شوف كل الرحلات المتاحة.": "Try another city or date, or show all available flights.",
  "تابعنا قريبًا، هنعلن الرحلات الجديدة هنا أول ما تتحدد.": "Follow us — new flights will be announced here as soon as they are set.",
  "شوف كل الرحلات": "Show all flights",
+ "البحث عن رحلة أخرى": "Search for another flight",
  "رحلة رقم": "Flight",
  "←": "→",
  "طيران شارتر ورحلات داخلية ودولية": "Charter and domestic/international flights",
@@ -1590,8 +1591,8 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     }
     if (!list.length) {
       grid.innerHTML = routeEmpty
-        ? '<div class="fempty"><b>مفيش رحلات من الوجهة دي للوجهة دي</b><span>' + esc(noRouteSub(fl.from, fl.to)) + '</span><button class="btn btn-ghost" id="fReset" type="button" style="margin-top:16px">شوف كل الرحلات</button></div>'
-        : '<div class="fempty"><b>مفيش رحلات مطابقة للبحث</b><span>جرّب تغيّر المدينة أو التاريخ، أو شوف كل الرحلات المتاحة.</span><button class="btn btn-ghost" id="fReset" type="button" style="margin-top:16px">شوف كل الرحلات</button></div>';
+        ? '<div class="fempty"><b>مفيش رحلات من الوجهة دي للوجهة دي</b><span>' + esc(noRouteSub(fl.from, fl.to)) + '</span><button class="btn btn-red" id="fReset" type="button" style="margin-top:18px">البحث عن رحلة أخرى</button></div>'
+        : '<div class="fempty"><b>مفيش رحلات مطابقة للبحث</b><span>جرّب تغيّر المدينة أو التاريخ، أو شوف كل الرحلات المتاحة.</span><button class="btn btn-red" id="fReset" type="button" style="margin-top:18px">البحث عن رحلة أخرى</button></div>';
       var rb = $("#fReset"); if (rb) rb.onclick = clearHeroFilter;
       prettyDates(grid);
       applyLang();
