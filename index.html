@@ -1797,6 +1797,19 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     state.filter = null;
     renderFlights();
   }
+  /* ينزل على أول رحلة مطابقة (أو رسالة مفيش نتائج) مع مراعاة الهيدر الثابت */
+  function scrollToFirstResult() {
+    var grid = document.getElementById("flightGrid");
+    if (!grid) return;
+    var target = grid.querySelector(".fcard") || grid.querySelector(".fempty");
+    if (!target) return;
+    var bar = document.querySelector(".topbar");
+    var off = (bar ? bar.getBoundingClientRect().height : 0) + 14;
+    var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - off;
+    if (top < 0) top = 0;
+    try { window.scrollTo({ top: top, behavior: "smooth" }); }
+    catch (e) { window.scrollTo(0, top); }
+  }
   function wireHeroSearch() {
     var form = $("#hsForm");
     if (!form) return;
@@ -1820,8 +1833,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
       state.adults = 1; state.children = 0; state.infants = 0;
       state.passengers = [];
       renderFlights();
-      var sec = document.getElementById("flights");
-      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollToFirstResult();
       var found = document.querySelectorAll("#flightGrid .fcard").length;
       toast(found ? "لقينا " + found + " رحلة مطابقة" : "مفيش رحلات مطابقة دلوقتي");
     };
