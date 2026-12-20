@@ -1373,6 +1373,8 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     document.title = en ? "Economy Travel — Book flights with ease" : "Economy Travel | السفر الاقتصادي — حجز رحلات طيران";
     var lbl = document.getElementById("langLabel"); if (lbl) lbl.textContent = en ? "ع" : "EN";
     var mob = document.getElementById("langBtnM"); if (mob) mob.textContent = en ? "العربية" : "English";
+    /* الرسالة العائمة بتختفي عند تغيير اللغة وتظهر مترجمة في المرة الجاية */
+    var tt = $("#toast"); if (tt) tt.classList.remove("show");
     langWalk();
     hsRefreshAll();
     applyTheme();
