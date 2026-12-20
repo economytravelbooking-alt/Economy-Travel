@@ -126,9 +126,9 @@ input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
 .hs-opt{padding:9px 11px;border-radius:8px;font:600 13px 'Cairo',sans-serif;color:#12161c;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hs-opt:hover,.hs-opt.act{background:#f4f6f9}
 .hs-opt[aria-selected="true"]{background:var(--red-soft);color:var(--red);font-weight:700}
-.hs-opt.dis{color:#a8aeb8;cursor:not-allowed}
+.hs-opt.dis{color:#98a0ac;cursor:not-allowed;white-space:normal;overflow:visible}
 .hs-opt.dis:hover{background:none}
-.hs-opt-note{display:block;font-style:normal;font-size:11.5px;font-weight:600;color:#8f96a1;margin-top:2px}
+.hs-opt-note{display:block;font-style:normal;font-size:11.5px;font-weight:600;color:#6f7783;margin-top:3px;white-space:normal;line-height:1.45}
 .hs-opt[aria-selected="true"] .hs-opt-note{color:inherit;opacity:.8}
 .hs-empty{padding:10px 11px;font:600 12.5px 'Cairo',sans-serif;color:#9aa1ab;text-align:center}
 .hs-val .hs-chev{width:13px;height:13px;color:#9aa1ab;stroke-width:2.1;flex:none;pointer-events:none}
@@ -1073,8 +1073,16 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
  "مفيش رحلات عودة على المسار ده": "No return flights on this route",
  "مفيش رحلات على المسار ده": "No flights on this route",
  "مفيش تواريخ متاحة": "No dates available",
+ "مفيش رحلات من الوجهة دي للوجهة دي": "No flights between these two destinations",
+ "شوف كل الرحلات": "Show all flights",
  "رحلة رقم": "Flight",
  "←": "→",
+ "طيران شارتر ورحلات داخلية ودولية": "Charter and domestic/international flights",
+ "رحلات شارتر أسبوعية": "Weekly charter trips",
+ "رحلات داخلية ودولية ورحلات شارتر بتواريخ محددة، مع أسعار واضحة من الأول.": "Domestic and international trips and charter flights on fixed dates, with clear prices from the start.",
+ "سكاي فيجن": "Sky Vision",
+ "الملكية الاردنية": "Royal Jordanian",
+ "يوم / شهر / سنة": "Day / Month / Year",
  "القاهرة": "Cairo",
  "أسوان": "Aswan",
  "الأقصر": "Luxor",
@@ -1516,9 +1524,11 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     var all = CFG.flights || [];
     var list = all.slice();
     var fl = state.filter;
+    /* فيه رحلة على المسار المختار أصلًا؟ (قبل فلتر التاريخ) */
+    var routeEmpty = !!(fl && fl.from && fl.to && !routeHasFlights(fl.from, fl.to));
     if (fl) {
-      if (fl.from) list = list.filter(function (f) { return f.fromAr === fl.from; });
-      if (fl.to) list = list.filter(function (f) { return f.toAr === fl.to; });
+      if (fl.from) list = list.filter(function (f) { return sameCity(f.fromAr, f.fromCode, fl.from, cityCode(fl.from)); });
+      if (fl.to) list = list.filter(function (f) { return sameCity(f.toAr, f.toCode, fl.to, cityCode(fl.to)); });
       if (fl.depart) list = list.filter(function (f) { return !f.depart || f.depart === fl.depart; });
       if (fl.trip === "round") list = list.filter(function (f) { return !!f.return; });
     }
@@ -1527,7 +1537,9 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
       return;
     }
     if (!list.length) {
-      grid.innerHTML = '<div class="fempty"><b>مفيش رحلات مطابقة للبحث</b><span>جرّب تغيّر المدينة أو التاريخ، أو شوف كل الرحلات المتاحة.</span><button class="btn btn-ghost" id="fReset" type="button" style="margin-top:16px">شوف كل الرحلات</button></div>';
+      grid.innerHTML = routeEmpty
+        ? '<div class="fempty"><b>مفيش رحلات من الوجهة دي للوجهة دي</b><span>مفيش رحلة بين ' + esc(fl.from) + " و" + esc(fl.to) + ' في الوقت الحالي — جرّب وجهة تانية أو شوف كل الرحلات المتاحة.</span><button class="btn btn-ghost" id="fReset" type="button" style="margin-top:16px">شوف كل الرحلات</button></div>'
+        : '<div class="fempty"><b>مفيش رحلات مطابقة للبحث</b><span>جرّب تغيّر المدينة أو التاريخ، أو شوف كل الرحلات المتاحة.</span><button class="btn btn-ghost" id="fReset" type="button" style="margin-top:16px">شوف كل الرحلات</button></div>';
       var rb = $("#fReset"); if (rb) rb.onclick = clearHeroFilter;
       prettyDates(grid);
       applyLang();
@@ -1779,6 +1791,14 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     });
     return out.sort();
   }
+  /* فيه أي رحلة بين المدينتين دول؟ */
+  function routeHasFlights(from, to) {
+    if (!from || !to) return true;
+    var fc = cityCode(from), tc = cityCode(to);
+    return (CFG.flights || []).some(function (f) {
+      return sameCity(f.fromAr, f.fromCode, from, fc) && sameCity(f.toAr, f.toCode, to, tc);
+    });
+  }
   /* فيه رحلة عودة متاحة على المسار المختار؟ */
   function roundAvailable() {
     return routeFlights().some(function (f) { return !!f.return; });
@@ -1904,7 +1924,9 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
       renderFlights();
       scrollToFirstResult();
       var found = document.querySelectorAll("#flightGrid .fcard").length;
-      toast(found ? "لقينا " + found + " رحلة مطابقة" : "مفيش رحلات مطابقة دلوقتي");
+      if (found) toast("لقينا " + found + " رحلة مطابقة");
+      else if (!routeHasFlights(state.hsFrom, state.hsTo)) toast("مفيش رحلات من الوجهة دي للوجهة دي");
+      else toast("مفيش رحلات مطابقة دلوقتي");
     };
   }
 
