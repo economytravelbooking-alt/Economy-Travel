@@ -85,7 +85,7 @@ input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
 .hs-tab.active{position:relative;top:1px}
 .hs-tab.active{background:#12161c;border-color:#12161c;color:#fff;cursor:default}
 .hs-tab.active .ico{color:#fff}
-.hs-card{background:#fff;border-radius:16px;border-start-start-radius:0;padding:12px;box-shadow:0 24px 60px rgba(6,10,18,.34);display:flex;flex-direction:column;gap:9px}
+.hs-card{background:#fff;border-radius:16px;border-start-start-radius:0;padding:12px;box-sizing:border-box;max-width:100%;box-shadow:0 24px 60px rgba(6,10,18,.34);display:flex;flex-direction:column;gap:9px}
 .hs-row{display:grid;gap:10px;align-items:stretch}
 .hs-row.r1{grid-template-columns:1.05fr 1.05fr 122px 1.1fr 1.1fr 152px;gap:8px}
 .hs-row.r1.one{grid-template-columns:1.05fr 1.05fr 122px 1.1fr 152px}
@@ -93,6 +93,17 @@ input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
 .hs-date{min-width:0}
 .hs-dates.one .hs-date{width:100%}
 .hs-go{width:100%;font-size:13px;white-space:nowrap;padding:0 8px}
+.hero .hs-card .hs-go{margin-top:0;padding:0 8px;font-size:13px;gap:7px;height:100%;align-self:stretch;width:100%}
+@media (min-width:821px){
+  .hs-field{align-items:center}
+  .hs-field>span{display:block;width:100%;text-align:center}
+  .hs-field .hs-val{width:100%;justify-content:center}
+  .hs-field .hs-val .hs-fix{flex:0 1 auto;text-align:center}
+}
+@media (min-width:821px) and (max-width:1000px){
+  .hs-row.r1{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .hs-row.r1.one{grid-template-columns:1fr 1fr 1fr}
+}
 .hs-field .hs-fix{font:700 13px 'Cairo',sans-serif;color:#12161c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;min-width:0}
 .hs-field .hs-fix.dim{color:#9aa1ab;font-weight:600}
 .hs-field{position:relative;display:flex;flex-direction:column;gap:4px;border:1px solid #e3e7ee;border-radius:11px;padding:7px 11px;background:#fff;min-width:0}
@@ -107,7 +118,7 @@ input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
 .df .df-show.empty{color:#9aa1ab;font-weight:600}
 .hs-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:700 14px 'Cairo',sans-serif;border-radius:11px}
 .hs-go .ico{width:17px;height:17px}
-.hs-strip{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;margin-top:1px;background:#f6f7f9;border:1px solid #e6e9ee;color:#3c4450;border-radius:9px;padding:6px 12px;font-size:12px;font-weight:600}
+.hs-strip{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;max-width:100%;flex-wrap:wrap;white-space:normal;margin-top:1px;background:#f6f7f9;border:1px solid #e6e9ee;color:#3c4450;border-radius:9px;padding:6px 12px;font-size:12px;font-weight:600}
 .hs-strip .ico{width:14px;height:14px;color:var(--red)}
 .hs-strip:hover{background:rgba(255,255,255,.17)}
 .hero-scroll{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.6);font-size:12px;z-index:2}
@@ -475,8 +486,8 @@ html[data-theme="dark"]{color-scheme:dark}
 
 
 /* ============ toast ============ */
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120%);background:#12161c;color:#fff;padding:13px 22px;border-radius:12px;font-size:14px;font-weight:600;z-index:200;box-shadow:0 12px 30px rgba(0,0,0,.25);transition:.3s;display:flex;align-items:center;gap:9px}
-.toast.show{transform:translateX(-50%) translateY(0)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(calc(100% + 40px));opacity:0;visibility:hidden;pointer-events:none;background:#12161c;color:#fff;padding:13px 22px;border-radius:12px;font-size:14px;font-weight:600;z-index:200;box-shadow:0 12px 30px rgba(0,0,0,.25);transition:.3s;display:flex;align-items:center;gap:9px}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible;pointer-events:auto}
 .toast .ico{color:#5fdd9a}
 
 /* ============ responsive ============ */
@@ -515,8 +526,13 @@ html[data-theme="dark"]{color-scheme:dark}
   .hs-dates.one{grid-template-columns:1fr}
   .hs-dates.one .hs-date{width:100%}
   .hs-row.r2 .hs-pax{flex:none}
-  .hs-row.r1 .hs-field:nth-child(4){grid-column:1 / -1}
-  .hs-go{grid-column:1 / -1;padding:13px;width:auto}
+  .hs-row.r1 .hs-trip{grid-column:1 / -1}
+  .hs-row.r1 .hs-field .hs-val .ico{flex:none}
+  .hero .hs-card .hs-go{grid-column:1 / -1;padding:13px;width:auto;height:auto;font-size:14px;gap:8px}
+  @media (max-width:380px){
+    .hs-dates,.hs-dates.one{grid-template-columns:1fr}
+    .hs-field .hs-fix{font-size:12.5px}
+  }
   .hs-tabs{justify-content:flex-start}
   .hsearch{margin-top:26px}
   .hero-logo svg{width:76px;height:58px}
@@ -629,7 +645,7 @@ try{if(localStorage.getItem("et_theme")==="dark"){document.documentElement.setAt
           <div class="hs-row r1">
             <div class="hs-field"><span>من</span><div class="hs-val"><svg class="ico"><use href="#i-takeoff"/></svg><b class="hs-fix" id="hsFromTxt">—</b></div></div>
             <div class="hs-field"><span>إلى</span><div class="hs-val"><svg class="ico"><use href="#i-landing"/></svg><b class="hs-fix" id="hsToTxt">—</b></div></div>
-            <div class="hs-field"><span>نوع الحجز</span><b class="hs-fix" id="hsTripTxt">ذهاب وعودة</b></div>
+            <div class="hs-field hs-trip"><span>نوع الحجز</span><b class="hs-fix" id="hsTripTxt">ذهاب وعودة</b></div>
             <div class="hs-dates" id="hsDates">
               <div class="hs-field hs-date"><span>تاريخ الذهاب</span><div class="hs-val"><svg class="ico"><use href="#i-cal"/></svg><b class="hs-fix" id="hsDepartTxt">—</b></div></div>
               <div class="hs-field hs-date" id="hsRetWrap"><span>تاريخ الرجوع</span><div class="hs-val"><svg class="ico"><use href="#i-cal"/></svg><b class="hs-fix" id="hsReturnTxt">—</b></div></div>
