@@ -128,6 +128,52 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
 .qgrid{display:grid;grid-template-columns:1.5fr .62fr 1.5fr .62fr;gap:12px}
 .qgrid3{grid-template-columns:1fr 1fr 1fr;margin-top:12px}
 .qgrid4{grid-template-columns:1fr 1fr 1fr .8fr;margin-top:12px}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.dhead b{font-size:16px}
+.dhead .muted{display:block;font-size:12.5px;margin-top:3px}
+.dform{display:grid;grid-template-columns:1.6fr 1fr auto auto;gap:10px;align-items:end;margin-top:14px;padding:12px;border:1px dashed #e3e7ee;border-radius:12px;background:#fafbfc}
+.dform label{display:block;font-size:12.5px;font-weight:700;color:#4b5563}
+.dform input{margin-top:6px}
+.dlist{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.drow{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fff}
+.dcity b{display:block;font-size:14px}
+.dcity small{display:block;font-size:11.5px;color:#8a919c;letter-spacing:.5px}
+@media (max-width:700px){.dform{grid-template-columns:1fr}.dlist{grid-template-columns:1fr}}
+/* ===== موبايل صغير: الهيدر يفضل جوه الشاشة ===== */
+@media (max-width:560px){
+  .top-in{padding:0 12px;gap:8px}
+  .brand{gap:8px}
+  .brand svg{width:44px;height:34px}
+  .brand span{display:none}
+  .top-actions{gap:6px}
+  .pill{padding:6px 9px;font-size:0;gap:0}
+  .pill i{width:8px;height:8px}
+  .top-site{font-size:0;padding:9px;gap:0}
+  .top-site .ico{width:17px;height:17px}
+  #userEmail{display:none}
+}
+
+/* ===== موبايل: أعمدة أقل في جدول الرحلات ===== */
+@media (max-width:700px){
+  .hide-s{display:none}
+  #viewFlights table{font-size:12.5px}
+  #viewFlights thead th,#viewFlights tbody td{padding:9px 5px}
+  #viewFlights .thumb{width:32px;height:28px}
+  #viewFlights .route-mini{font-size:12px;gap:4px}
+  #viewFlights .route-mini .ico{width:13px;height:13px}
+  #viewFlights .acts{gap:2px}
+  #viewFlights .icon-btn{width:30px;height:30px}
+}
+
+/* ===== موبايل: التبويبات تلف سطرين + مساحة تحت زرار الحفظ ===== */
+@media (max-width:700px){
+  .tabs{flex-wrap:wrap;overflow:visible;gap:8px;margin-bottom:16px}
+  .tabs button{flex:1 1 auto;justify-content:center;min-width:calc(50% - 4px);padding:10px 10px;font-size:13px}
+  .wrap{padding:20px 16px 90px}
+  .mfoot{margin-top:22px;padding-top:18px}
+  .mfoot .btn{padding:14px 16px;font-size:15px}
+  .dhead .btn{width:100%;justify-content:center}
+}
 .qgrid label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:#4b5563}
 .qgrid input,.qgrid select{border:1px solid #d8dce2;border-radius:9px;padding:9px 11px;font:inherit;font-size:13.5px;color:#12161c;background:#fff;width:100%}
 .qgrid input:focus,.qgrid select:focus{outline:none;border-color:#e11d33;box-shadow:0 0 0 3px rgba(225,29,51,.09)}
@@ -243,7 +289,7 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
     <span class="top-title">لوحة التحكم</span>
     <div class="top-actions">
       <span class="pill" id="storePill"><i></i><span id="storeText">جاري التحقق…</span></span>
-      <a class="btn btn-ghost btn-sm" href="index.html"><svg class="ico"><use href="#i-ext"/></svg> عرض الموقع</a>
+      <a class="btn btn-ghost btn-sm top-site" href="index.html"><svg class="ico"><use href="#i-ext"/></svg> عرض الموقع</a>
       <span class="user-box" id="userBox" style="display:none"><span id="userEmail"></span><button class="btn btn-ghost btn-sm" id="btnLogout" type="button">خروج</button></span>
     </div>
   </div>
@@ -305,7 +351,7 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
     <div style="overflow-x:auto">
       <table>
         <thead><tr>
-          <th>الرحلة</th><th>الذهاب</th><th>الرجوع</th><th>سعر البالغ</th><th class="hide-m">سعر الطفل</th><th class="hide-m">سعر الرضيع</th><th>المسار</th><th class="hide-m">شركة الطيران</th><th>النوع</th><th>الحالة</th><th>الترتيب</th><th>إجراءات</th>
+          <th>الرحلة</th><th>الذهاب</th><th class="hide-s">الرجوع</th><th>سعر البالغ</th><th class="hide-m">سعر الطفل</th><th class="hide-m">سعر الرضيع</th><th class="hide-s">المسار</th><th class="hide-m">شركة الطيران</th><th class="hide-s">النوع</th><th class="hide-s">الحالة</th><th class="hide-s">الترتيب</th><th>إجراءات</th>
         </tr></thead>
         <tbody id="fRows"></tbody>
       </table>
@@ -339,6 +385,24 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
     <div class="mfoot">
       <button class="btn btn-red" id="qSave">حفظ البحث عن رحلات</button>
     </div>
+  </div>
+
+  <div class="panel" style="padding:22px;margin-top:16px">
+    <div class="dhead">
+      <div>
+        <b>الوجهات</b>
+        <span class="muted">المدن دي هي اللي بتظهر في قوائم «من» و«إلى» على الموقع، وبتتضاف عليها مدن الرحلات تلقائيًا.</span>
+      </div>
+      <button class="btn btn-red btn-sm" id="dAddBtn"><svg class="ico"><use href="#i-plus"/></svg> إضافة وجهة</button>
+    </div>
+    <div class="dform" id="dForm" style="display:none">
+      <label>المدينة<input id="dCity" placeholder="الأقصر"></label>
+      <label>كود المطار (اختياري)<input id="dCode" dir="ltr" style="text-align:left" maxlength="4" placeholder="LXR"></label>
+      <button class="btn btn-red btn-sm" id="dSave">حفظ</button>
+      <button class="btn btn-ghost btn-sm" id="dCancel">إلغاء</button>
+    </div>
+    <div class="dlist" id="dList"></div>
+    <p class="muted" id="dEmpty" style="display:none;font-size:12.5px;margin:14px 0 0">مفيش وجهات مضافة — الوجهات اللي في الرحلات بتظهر في القوائم تلقائي.</p>
   </div>
 </div><!-- /viewSearch -->
 
@@ -857,15 +921,15 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
         '<div><div class="route-mini">' + esc(x.fromAr) + '<svg class="ico"><use href="#i-plane"/></svg>' + esc(x.toAr) + "</div>" +
         '<small class="muted">' + esc((x.fromCode || "") + " — " + (x.toCode || "")) + "</small></div></div></td>" +
         "<td>" + fmtDate(x.depart) + "</td>" +
-        "<td>" + fmtDate(x.return) + "</td>" +
+        '<td class="hide-s">' + fmtDate(x.return) + "</td>" +
         '<td><b style="color:#12161c">' + money(x.price) + "</b></td>" +
         '<td class="hide-m"><span class="muted">' + (x.childPrice ? money(x.childPrice) : "—") + "</span></td>" +
         '<td class="hide-m"><span class="muted">' + (x.infantPrice ? money(x.infantPrice) : "—") + "</span></td>" +
-        "<td>" + (x.scope === "international" ? '<span class="badge-int">دولية</span>' : '<span class="badge-dom">محلية</span>') + "</td>" +
+        '<td class="hide-s">' + (x.scope === "international" ? '<span class="badge-int">دولية</span>' : '<span class="badge-dom">محلية</span>') + "</td>" +
         '<td class="hide-m"><span class="muted">' + esc((x.details && x.details.airline) || "—") + "</span></td>" +
-        "<td>" + esc(x.badge || "—") + "</td>" +
-        "<td>" + st + "</td>" +
-        '<td><div class="ord"><button data-up="' + i + '" ' + (i === 0 ? "disabled" : "") + ' title="لأعلى">▲</button><button data-down="' + i + '" ' + (i === fRows.length - 1 ? "disabled" : "") + ' title="لأسفل">▼</button></div></td>' +
+        '<td class="hide-s">' + esc(x.badge || "—") + "</td>" +
+        '<td class="hide-s">' + st + "</td>" +
+        '<td class="hide-s"><div class="ord"><button data-up="' + i + '" ' + (i === 0 ? "disabled" : "") + ' title="لأعلى">▲</button><button data-down="' + i + '" ' + (i === fRows.length - 1 ? "disabled" : "") + ' title="لأسفل">▼</button></div></td>' +
         '<td><div class="acts">' +
           '<button class="icon-btn" data-edit="' + esc(x.id) + '" title="تعديل"><svg class="ico"><use href="#i-cog"/></svg></button>' +
           '<button class="icon-btn del" data-fdel="' + esc(x.id) + '" title="حذف"><svg class="ico"><use href="#i-trash"/></svg></button>' +
@@ -1220,6 +1284,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
   function startData() {
     refresh();
     fFetch(function (d) { fRows = d; fRender(); });
+    dFetch(function (d) { dRows = d; dRender(); });
     sFetch(function () { if ($("#viewSettings").style.display !== "none") sFill(); });
   }
   function loadAuthSDK() {
@@ -1290,6 +1355,76 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
   $("#loginPass").addEventListener("keydown", loginEnter);
   $("#loginEmail").addEventListener("keydown", loginEnter);
   $("#btnLogout").onclick = function () { if (auth) auth.signOut(); else showLogin(); };
+
+  /* ==================== الوجهات ==================== */
+  var DKEY = "et_dest_v1";
+  var dRows = [];
+  function dLocal() { try { var v = JSON.parse(localStorage.getItem(DKEY) || "null"); return Array.isArray(v) ? v : null; } catch (e) { return null; } }
+  function dSaveLocal(list) { try { localStorage.setItem(DKEY, JSON.stringify(list)); } catch (e) {} }
+  function dFetch(cb) {
+    var local = dLocal();
+    if (db) {
+      withFallback(
+        db.collection("destinations").get().then(function (snap) {
+          var out = []; snap.forEach(function (d) { out.push(d.data()); });
+          if (!out.length && local) out = local;
+          out.sort(function (a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0); });
+          return out;
+        }),
+        6000, function () { return local || []; }, cb
+      );
+    } else cb(local || []);
+  }
+  function dPersist(cb) {
+    dRows.forEach(function (x, i) { x.order = i; });
+    dSaveLocal(dRows);
+    if (db) {
+      var col = db.collection("destinations");
+      var jobs = dRows.map(function (x) { return col.doc(x.id).set(x); });
+      Promise.all(jobs).then(function () { cb && cb(true); }).catch(function () { cb && cb(false); });
+    } else if (cb) cb(true);
+  }
+  function dRender() {
+    var list = $("#dList");
+    if (!list) return;
+    list.innerHTML = dRows.map(function (x) {
+      return '<div class="drow"><div class="dcity"><b>' + esc(x.cityAr) + "</b>" + (x.code ? "<small>" + esc(x.code) + "</small>" : "") + "</div>" +
+        '<button class="icon-btn del" data-ddel="' + esc(x.id) + '" title="حذف"><svg class="ico"><use href="#i-trash"/></svg></button></div>';
+    }).join("");
+    $$("[data-ddel]").forEach(function (b) { b.onclick = function () { dDelete(b.dataset.ddel); }; });
+    var em = $("#dEmpty"); if (em) em.style.display = dRows.length ? "none" : "block";
+  }
+  function dDelete(id) {
+    var x = dRows.filter(function (y) { return y.id === id; })[0];
+    if (!x) return;
+    dRows = dRows.filter(function (y) { return y.id !== id; });
+    dSaveLocal(dRows);
+    if (db) { try { db.collection("destinations").doc(id).delete().catch(function () {}); } catch (e) {} }
+    dRender();
+    toast("اتشالت «" + x.cityAr + "» — هتختفي من قوائم الموقع");
+  }
+  $("#dAddBtn").onclick = function () {
+    var f = $("#dForm");
+    f.style.display = "grid";
+    $("#dCity").value = ""; $("#dCode").value = "";
+    $("#dCity").focus();
+  };
+  $("#dCancel").onclick = function () { $("#dForm").style.display = "none"; };
+  $("#dSave").onclick = function () {
+    var city = $("#dCity").value.replace(/\s+/g, " ").trim();
+    var code = $("#dCode").value.replace(/\s+/g, "").trim().toUpperCase();
+    if (!city) { toast("اكتب اسم المدينة"); return; }
+    var dup = dRows.filter(function (x) { return (code && String(x.code || "").toUpperCase() === code) || x.cityAr === city; })[0];
+    if (dup) { toast("المدينة دي مضافة بالفعل"); return; }
+    var id = (code ? code.toLowerCase() : "") || ("d" + Date.now().toString(36));
+    if (dRows.filter(function (x) { return x.id === id; })[0]) id = id + "-" + Date.now().toString(36).slice(-3);
+    dRows.push({ id: id, cityAr: city, code: code, order: dRows.length });
+    dPersist(function (ok) {
+      dRender();
+      $("#dForm").style.display = "none";
+      toast(ok ? "اتضافت «" + city + "» — هتظهر على الموقع فورًا" : "اتضافت على الجهاز — مش قادر أوصل للسحابة");
+    });
+  };
 
   boot();
 })();
