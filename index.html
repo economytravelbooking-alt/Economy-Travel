@@ -121,7 +121,7 @@ input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
 .hs-dd .hs-dd-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hs-dd.empty .hs-dd-txt{color:#9aa1ab;font-weight:600}
 .hs-dd:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:7px}
-.hs-menu{position:absolute;top:calc(100% + 7px);right:-1px;left:-1px;z-index:80;background:#fff;border:1px solid #e3e7ee;border-radius:11px;box-shadow:0 18px 40px rgba(6,10,18,.18);padding:5px;max-height:238px;overflow:auto;display:none}
+.hs-menu{position:absolute;top:calc(100% + 7px);right:-1px;left:-1px;z-index:80;background:#fff;border:1px solid #e3e7ee;border-radius:11px;box-shadow:0 18px 40px rgba(6,10,18,.18);padding:5px;max-height:min(360px,54vh);overflow:auto;overscroll-behavior:contain;display:none}
 .hs-menu.open{display:block}
 .hs-opt{padding:9px 11px;border-radius:8px;font:600 13px 'Cairo',sans-serif;color:#12161c;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hs-opt:hover,.hs-opt.act{background:#f4f6f9}
@@ -1062,6 +1062,19 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
 
   /* ---------- i18n (AR / EN) ---------- */
   var EN = {
+ "الإسكندرية": "Alexandria", "الاسكندرية": "Alexandria", "اسكندرية": "Alexandria",
+ "اسوان": "Aswan", "الاقصر": "Luxor", "عمان": "Amman", "ماركا": "Marka",
+ "مرسى مطروح": "Marsa Matrouh", "مرسى": "Marsa", "الغردقه": "Hurghada",
+ "شرم الشيخ": "Sharm El Sheikh", "المدينة المنورة": "Madinah", "جدة": "Jeddah", "الرياض": "Riyadh",
+ "دبي": "Dubai", "أبو ظبي": "Abu Dhabi", "الكويت": "Kuwait", "الدوحة": "Doha", "بيروت": "Beirut",
+ "إسطنبول": "Istanbul", "اسطنبول": "Istanbul",
+ "يناير": "January", "فبراير": "February", "مارس": "March", "أبريل": "April", "مايو": "May", "يونيو": "June",
+ "يوليو": "July", "أغسطس": "August", "سبتمبر": "September", "أكتوبر": "October", "نوفمبر": "November", "ديسمبر": "December",
+ "مفيش رحلات عودة على المسار ده": "No return flights on this route",
+ "مفيش رحلات على المسار ده": "No flights on this route",
+ "مفيش تواريخ متاحة": "No dates available",
+ "رحلة رقم": "Flight",
+ "←": "→",
  "القاهرة": "Cairo",
  "أسوان": "Aswan",
  "الأقصر": "Luxor",
@@ -1269,13 +1282,9 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     }
     return t;
   }
-  function applyLang() {
+  /* ترجمة النصوص الموجودة في الصفحة دلوقتي (بتتنادى بعد أي رسم جديد) */
+  function langWalk() {
     var en = LANG === "en";
-    document.documentElement.setAttribute("lang", en ? "en" : "ar");
-    document.documentElement.setAttribute("dir", en ? "ltr" : "rtl");
-    document.title = en ? "Economy Travel — Book flights with ease" : "Economy Travel | السفر الاقتصادي — حجز رحلات طيران";
-    var lbl = document.getElementById("langLabel"); if (lbl) lbl.textContent = en ? "ع" : "EN";
-    var mob = document.getElementById("langBtnM"); if (mob) mob.textContent = en ? "العربية" : "English";
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
     var n;
     while ((n = walker.nextNode())) {
@@ -1296,7 +1305,18 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
         el.setAttribute(a, en ? trText(v) : v);
       });
     });
-    hsRenderStatic();
+  }
+  /* ترجمة أي محتوى اتضاف بعد آخر مرة اتغيرت فيها اللغة */
+  function relang() { if (LANG === "en") langWalk(); }
+  function applyLang() {
+    var en = LANG === "en";
+    document.documentElement.setAttribute("lang", en ? "en" : "ar");
+    document.documentElement.setAttribute("dir", en ? "ltr" : "rtl");
+    document.title = en ? "Economy Travel — Book flights with ease" : "Economy Travel | السفر الاقتصادي — حجز رحلات طيران";
+    var lbl = document.getElementById("langLabel"); if (lbl) lbl.textContent = en ? "ع" : "EN";
+    var mob = document.getElementById("langBtnM"); if (mob) mob.textContent = en ? "العربية" : "English";
+    langWalk();
+    hsRefreshAll();
     applyTheme();
   }
   function setLang(lang) {
@@ -1570,6 +1590,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     el.setAttribute("href", match ? "#book/" + match.id : "#flights");
     var no = (match && match.details && match.details.flightNo) ? match.details.flightNo : "";
     txt.textContent = (no ? "رحلة رقم " + no + " | " : "") + cityLabel(from, c1) + " ← " + cityLabel(to, c2);
+    relang();
   }
   /* تواريخ افتراضية: الذهاب النهاردة، والرجوع بعد 5 أيام */
   function isoDay(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
@@ -1609,17 +1630,19 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     var txt = btn.querySelector(".hs-dd-txt");
     var api = { field: field, btn: btn, menu: menu, opts: [], value: "", onChange: null, emptyText: emptyText || "—" };
     var active = -1, open = false;
+    /* اسم الخيار بلغة الموقع الحالية */
+    function tlab(v) { return LANG === "en" ? trText(String(v == null ? "" : v)) : String(v == null ? "" : v); }
     function paint() {
       if (!api.opts.length) {
-        menu.innerHTML = '<div class="hs-empty">' + esc(api.emptyText) + "</div>";
+        menu.innerHTML = '<div class="hs-empty">' + esc(tlab(api.emptyText)) + "</div>";
       } else {
         menu.innerHTML = api.opts.map(function (o, i) {
-          return '<div class="hs-opt' + (o.disabled ? " dis" : "") + '" role="option" data-i="' + i + '" aria-selected="' + (o.value === api.value ? "true" : "false") + '" aria-disabled="' + (o.disabled ? "true" : "false") + '">' + esc(o.label) + (o.note ? '<i class="hs-opt-note">' + esc(o.note) + "</i>" : "") + "</div>";
+          return '<div class="hs-opt' + (o.disabled ? " dis" : "") + '" role="option" data-i="' + i + '" aria-selected="' + (o.value === api.value ? "true" : "false") + '" aria-disabled="' + (o.disabled ? "true" : "false") + '">' + esc(tlab(o.label)) + (o.note ? '<i class="hs-opt-note">' + esc(tlab(o.note)) + "</i>" : "") + "</div>";
         }).join("");
       }
       var hit = api.opts.filter(function (o) { return o.value === api.value; })[0];
       if (!hit && api.opts.length) { api.value = api.opts[0].value; hit = api.opts[0]; }
-      txt.textContent = hit ? hit.label : api.emptyText;
+      txt.textContent = hit ? tlab(hit.label) : tlab(api.emptyText);
       btn.classList.toggle("empty", !api.opts.length);
     }
     function highlight() {
@@ -1629,6 +1652,8 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     }
     function openMenu() {
       if (open) return;
+      /* نعيد بناء القائمة لحظة الفتح عشان تبقى دايمًا من الرحلات الحالية */
+      if (api.refresh) api.refresh();
       closeAllDD(api);
       open = true;
       menu.classList.add("open");
@@ -1698,6 +1723,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
       return api.value;
     };
     api.isOpen = function () { return open; };
+    api.repaint = paint;
     api.close = closeMenu;
     DDS.push(api);
     return api;
@@ -1800,6 +1826,17 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     hsSyncDates();
     hsRenderStatic();
   }
+  /* إعادة بناء كل القوائم من بيانات الرحلات الحالية (بدون ما نغيّر اختيار المستخدم) */
+  function hsRefreshAll() {
+    if (!DD.from) return;
+    state.hsFrom = fillCityDD(DD.from, state.hsFrom, null);
+    state.hsFromCode = cityCode(state.hsFrom);
+    state.hsTo = fillCityDD(DD.to, state.hsTo, state.hsFrom);
+    state.hsToCode = cityCode(state.hsTo);
+    if (DD.trip) state.hsTrip = DD.trip.setOptions(tripOptions(), state.hsTrip);
+    hsSyncDates();
+    hsRenderStatic();
+  }
   function hsRenderStatic(notify) {
     if (state.hsTrip === "round" && !roundAvailable()) {
       state.hsTrip = "one";
@@ -1852,6 +1889,12 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     }
     if (DD.depart) DD.depart.onChange = function (v) { state.hsDepart = v; hsSyncDates(); hsRenderStatic(); };
     if (DD.ret) DD.ret.onChange = function (v) { state.hsReturn = v; hsRenderStatic(); };
+    /* كل قائمة بتتبني من الرحلات لحظة ما تتفتح */
+    if (DD.from) DD.from.refresh = function () { state.hsFrom = fillCityDD(DD.from, state.hsFrom, null); state.hsFromCode = cityCode(state.hsFrom); };
+    if (DD.to) DD.to.refresh = function () { state.hsTo = fillCityDD(DD.to, state.hsTo, state.hsFrom); state.hsToCode = cityCode(state.hsTo); };
+    if (DD.trip) DD.trip.refresh = function () { state.hsTrip = DD.trip.setOptions(tripOptions(), state.hsTrip); };
+    if (DD.depart) DD.depart.refresh = function () { state.hsDepart = fillDateDD(DD.depart, departDates(), state.hsDepart); };
+    if (DD.ret) DD.ret.refresh = function () { state.hsReturn = fillDateDD(DD.ret, returnDates(), state.hsReturn); };
     form.onsubmit = function (e) {
       e.preventDefault();
       if (state.hsTrip === "round" && !roundAvailable()) { state.hsTrip = "one"; hsRenderStatic(); }
@@ -2305,8 +2348,9 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     if (!list) return;
     CFG.flights = list;
     if (!list.filter(function (f) { return f.id === state.flightId; }).length) state.flightId = list[0] ? list[0].id : null;
+    hsDefaults();
     renderFlights();
-    hsDefaults(); renderHeroStrip();
+    renderHeroStrip();
     if (state.flightId) { renderSummary(); }
   });
   route();
@@ -2320,6 +2364,20 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     if (!Array.isArray(v)) return;
     CFG.flights = keepUpcoming(v);
     renderFlights(); hsDefaults(); renderHeroStrip();
+  });
+  /* رجع للتاپ بعد ما أضاف رحلة؟ نقرأ الرحلات تاني عشان القوائم تبقى محدّثة */
+  var lastFlightsAt = Date.now();
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "visible") return;
+    if (Date.now() - lastFlightsAt < 8000) return;
+    lastFlightsAt = Date.now();
+    loadStoreFlights(function (list) {
+      if (!list) return;
+      CFG.flights = list;
+      hsRefreshAll();
+      renderFlights();
+      renderHeroStrip();
+    });
   });
   window.ET_APP = { state: state, showConfirm: showConfirm, flight: flight, buildSheet: buildSheet, setLang: setLang, setTheme: setTheme };
 })();
