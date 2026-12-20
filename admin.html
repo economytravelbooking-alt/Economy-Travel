@@ -253,7 +253,7 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
   <div class="tabs">
     <button id="tabBtnBookings" class="on"><svg class="ico"><use href="#i-ticket"/></svg> الحجوزات</button>
     <button id="tabBtnFlights"><svg class="ico"><use href="#i-plane"/></svg> الرحلات</button>
-    <button id="tabBtnSearch"><svg class="ico"><use href="#i-search"/></svg> الرحلة المثبتة</button>
+    <button id="tabBtnSearch"><svg class="ico"><use href="#i-search"/></svg> البحث عن رحلات</button>
     <button id="tabBtnSettings"><svg class="ico"><use href="#i-gear"/></svg> الإعدادات</button>
   </div>
   <div id="viewBookings">
@@ -318,8 +318,8 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
 </div><!-- /viewFlights -->
 
 <div id="viewSearch" class="wrap" style="display:none;padding-top:0">
-  <h1 class="page">الرحلة المثبتة</h1>
-  <p class="sub">القيم دي بتظهر كنص ثابت في الصفحة الرئيسية. الزائر مش بيختار ولا بيعدّل حاجة — بيضغط «ابحث عن الرحلات» بس.</p>
+  <h1 class="page">البحث عن رحلات</h1>
+  <p class="sub">القيم دي هي الافتراضية اللي بتظهر في خانة البحث على الصفحة الرئيسية، والزائر يقدر يغيّرها من القوائم والتواريخ قبل ما يضغط «ابحث عن الرحلات».</p>
 
   <div class="panel" style="padding:22px">
     <div class="qgrid">
@@ -336,7 +336,7 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
     </div>
     <p class="muted" style="font-size:12.5px;margin:2px 0 16px">لو سبت التواريخ فاضية، الموقع هيستخدم تاريخ النهاردة للذهاب وبعده 5 أيام للرجوع. كود المطار اختياري، ولو سيبته فاضي الموقع هيجيبه من رحلة بنفس المدينة. رقم الرحلة كمان اختياري — لو سيبته فاضي، الشريط هيعرض رقم الرحلة نفسها.</p>
     <div class="mfoot">
-      <button class="btn btn-red" id="qSave">حفظ الرحلة المثبتة</button>
+      <button class="btn btn-red" id="qSave">حفظ البحث عن رحلات</button>
     </div>
   </div>
 </div><!-- /viewSearch -->
@@ -1152,7 +1152,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     sCache = obj;
     sPersist(obj, function (cloudOk, localOk) {
       if (!localOk) { toast("مش قادر أحفظ على الجهاز ده — اتأكد إن التخزين في المتصفح مش مقفول"); return; }
-      if (cloudOk) toast("تم حفظ الرحلة المثبتة — هتظهر على الصفحة الرئيسية فورًا");
+      if (cloudOk) toast("تم حفظ البحث عن رحلات — هيظهر على الصفحة الرئيسية فورًا");
       else toast("اتحفظت على الجهاز ده، لكن الحفظ في قاعدة البيانات فشل");
     });
   };
