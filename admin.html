@@ -131,6 +131,7 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
 .dhead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .dhead b{font-size:16px}
 .dhead .muted{display:block;font-size:12.5px;margin-top:3px}
+.tform{grid-template-columns:1fr auto auto}
 .dform{display:grid;grid-template-columns:1.6fr 1fr auto auto;gap:10px;align-items:end;margin-top:14px;padding:12px;border:1px dashed #e3e7ee;border-radius:12px;background:#fafbfc}
 .dform label{display:block;font-size:12.5px;font-weight:700;color:#4b5563}
 .dform input{margin-top:6px}
@@ -366,26 +367,7 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
 
 <div id="viewSearch" class="wrap" style="display:none;padding-top:0">
   <h1 class="page">البحث عن رحلات</h1>
-  <p class="sub">القيم دي هي الافتراضية اللي بتظهر في خانة البحث على الصفحة الرئيسية، والزائر يقدر يغيّرها من القوائم والتواريخ قبل ما يضغط «ابحث عن الرحلات».</p>
-
-  <div class="panel" style="padding:22px">
-    <div class="qgrid">
-      <label>«من» — اسم المدينة<input id="qFrom" placeholder="القاهرة"></label>
-      <label>«من» — كود المطار<input id="qFromCode" dir="ltr" style="text-align:left" maxlength="4" placeholder="CAI"></label>
-      <label>«إلى» — اسم المدينة<input id="qTo" placeholder="أسوان"></label>
-      <label>«إلى» — كود المطار<input id="qToCode" dir="ltr" style="text-align:left" maxlength="4" placeholder="ASW"></label>
-    </div>
-    <div class="qgrid qgrid4">
-      <label>نوع الرحلة<select id="qTrip"><option value="round">ذهاب وعودة</option><option value="oneway">ذهاب فقط</option></select></label>
-      <label>تاريخ الذهاب<input id="qDepart" type="date"></label>
-      <label id="qRetWrap">تاريخ الرجوع<input id="qReturn" type="date"></label>
-      <label>رقم الرحلة (اختياري)<input id="qFlightNo" dir="ltr" style="text-align:left" placeholder="ET 512"></label>
-    </div>
-    <p class="muted" style="font-size:12.5px;margin:2px 0 16px">لو سبت التواريخ فاضية، الموقع هيستخدم تاريخ النهاردة للذهاب وبعده 5 أيام للرجوع. كود المطار اختياري، ولو سيبته فاضي الموقع هيجيبه من رحلة بنفس المدينة. رقم الرحلة كمان اختياري — لو سيبته فاضي، الشريط هيعرض رقم الرحلة نفسها.</p>
-    <div class="mfoot">
-      <button class="btn btn-red" id="qSave">حفظ البحث عن رحلات</button>
-    </div>
-  </div>
+  <p class="sub">المدن والتواريخ دي هي اللي بتظهر في قوائم البحث على الصفحة الرئيسية، والزائر يقدر يغيّرها قبل ما يضغط «ابحث عن الرحلات». أي حاجة تضيفها هنا بتظهر على الموقع فورًا.</p>
 
   <div class="panel" style="padding:22px;margin-top:16px">
     <div class="dhead">
@@ -403,6 +385,23 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
     </div>
     <div class="dlist" id="dList"></div>
     <p class="muted" id="dEmpty" style="display:none;font-size:12.5px;margin:14px 0 0">مفيش وجهات مضافة — الوجهات اللي في الرحلات بتظهر في القوائم تلقائي.</p>
+  </div>
+
+  <div class="panel" style="padding:22px;margin-top:16px">
+    <div class="dhead">
+      <div>
+        <b>التواريخ</b>
+        <span class="muted">التواريخ دي بتظهر في قائمة «تاريخ الذهاب» على الموقع، وبتتضاف عليها تواريخ الرحلات تلقائيًا.</span>
+      </div>
+      <button class="btn btn-red btn-sm" id="tAddBtn"><svg class="ico"><use href="#i-plus"/></svg> إضافة تاريخ</button>
+    </div>
+    <div class="dform tform" id="tForm" style="display:none">
+      <label>التاريخ<input id="tDate" type="date"></label>
+      <button class="btn btn-red btn-sm" id="tSave">حفظ</button>
+      <button class="btn btn-ghost btn-sm" id="tCancel">إلغاء</button>
+    </div>
+    <div class="dlist" id="tList"></div>
+    <p class="muted" id="tEmpty" style="display:none;font-size:12.5px;margin:14px 0 0">مفيش تواريخ مضافة — تواريخ الرحلات بتظهر في القائمة تلقائي.</p>
   </div>
 </div><!-- /viewSearch -->
 
@@ -1198,9 +1197,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     var phone = $("#sPhone").value.trim();
     var wa = sNormWa($("#sWa").value || phone);
     if (!wa || wa.length < 8) { toast("اكتب رقم واتساب صح"); return; }
-    var cur = sCache || sLocal() || {};
     var obj = { phone: phone || ("+" + wa), whatsapp: wa, facebook: $("#sFb").value.trim(), instagram: $("#sIg").value.trim() };
-    if (cur.search) obj.search = cur.search;
     sCache = obj;
     sPersist(obj, function (cloudOk, localOk) {
       $("#sWa").value = wa;
@@ -1208,42 +1205,6 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
       if (!localOk) { toast("مش قادر أحفظ على الجهاز ده — اتأكد إن التخزين في المتصفح مش مقفول"); return; }
       if (cloudOk) toast("تم حفظ الإعدادات — هتظهر على الموقع فورًا");
       else toast("اتحفظت على الجهاز ده، لكن الحفظ في قاعدة البيانات فشل — راجع صلاحيات Firestore");
-    });
-  };
-  function qTripToggle() {
-    var one = $("#qTrip") && $("#qTrip").value === "oneway";
-    var w = $("#qRetWrap");
-    if (w) w.style.display = one ? "none" : "";
-  }
-  function qFill() {
-    var x = sCache || sLocal() || {};
-    var sd = x.search || {};
-    if ($("#qFrom")) $("#qFrom").value = sd.from || "";
-    if ($("#qFromCode")) $("#qFromCode").value = String(sd.fromCode || "").toUpperCase();
-    if ($("#qTo")) $("#qTo").value = sd.to || "";
-    if ($("#qToCode")) $("#qToCode").value = String(sd.toCode || "").toUpperCase();
-    if ($("#qTrip")) $("#qTrip").value = sd.trip === "oneway" ? "oneway" : "round";
-    if ($("#qDepart")) $("#qDepart").value = sd.depart || "";
-    if ($("#qReturn")) $("#qReturn").value = sd.ret || "";
-    if ($("#qFlightNo")) $("#qFlightNo").value = sd.flightNo || "";
-    qTripToggle();
-  }
-  if ($("#qTrip")) $("#qTrip").onchange = qTripToggle;
-  $("#qSave").onclick = function () {
-    var from = $("#qFrom").value.trim(), to = $("#qTo").value.trim();
-    var fromCode = $("#qFromCode").value.trim().toUpperCase(), toCode = $("#qToCode").value.trim().toUpperCase();
-    var trip = $("#qTrip").value === "oneway" ? "oneway" : "round";
-    var dep = $("#qDepart").value, ret = trip === "oneway" ? "" : $("#qReturn").value;
-    if (!from || !to) { toast("اكتب اسم المدينة في «من» و«إلى»"); return; }
-    if (trip === "round" && dep && ret && ret < dep) { toast("تاريخ الرجوع قبل تاريخ الذهاب"); return; }
-    var obj = Object.assign({}, sCache || sLocal() || {}, {
-      search: { from: from, fromCode: fromCode, to: to, toCode: toCode, trip: trip, depart: dep, ret: ret, flightNo: ($("#qFlightNo") ? $("#qFlightNo").value.trim() : "") }
-    });
-    sCache = obj;
-    sPersist(obj, function (cloudOk, localOk) {
-      if (!localOk) { toast("مش قادر أحفظ على الجهاز ده — اتأكد إن التخزين في المتصفح مش مقفول"); return; }
-      if (cloudOk) toast("تم حفظ البحث عن رحلات — هيظهر على الصفحة الرئيسية فورًا");
-      else toast("اتحفظت على الجهاز ده، لكن الحفظ في قاعدة البيانات فشل");
     });
   };
   $("#sReset").onclick = function () {
@@ -1265,10 +1226,10 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     $("#tabBtnFlights").classList.toggle("on", isF);
     $("#tabBtnSearch").classList.toggle("on", isQ);
     $("#tabBtnSettings").classList.toggle("on", isS);
-    var aw = document.getElementById("appWrap"); if (aw) aw.classList.toggle("tight", isS);
+    var aw = document.getElementById("appWrap"); if (aw) aw.classList.toggle("tight", isS || isQ);
     if (isF) fFetch(function (d) { fRows = d; fRender(); });
     if (isS) { sFill(); sFetch(function () { sFill(); }); }
-    if (isQ) { qFill(); sFetch(function () { qFill(); }); }
+    if (isQ) { dFetch(function (d) { dRows = d; dRender(); }); tFetch(function (d) { tRows = d; tRender(); }); }
   }
   $("#tabBtnBookings").onclick = function () { showView("bookings"); };
   $("#tabBtnFlights").onclick = function () { showView("flights"); };
@@ -1285,6 +1246,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     refresh();
     fFetch(function (d) { fRows = d; fRender(); });
     dFetch(function (d) { dRows = d; dRender(); });
+    tFetch(function (d) { tRows = d; tRender(); });
     sFetch(function () { if ($("#viewSettings").style.display !== "none") sFill(); });
   }
   function loadAuthSDK() {
@@ -1423,6 +1385,79 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
       dRender();
       $("#dForm").style.display = "none";
       toast(ok ? "اتضافت «" + city + "» — هتظهر على الموقع فورًا" : "اتضافت على الجهاز — مش قادر أوصل للسحابة");
+    });
+  };
+
+  /* ==================== التواريخ ==================== */
+  var TKEY = "et_dates_v1";
+  var tRows = [];
+  var DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  function tLocal() { try { var v = JSON.parse(localStorage.getItem(TKEY) || "null"); return Array.isArray(v) ? v : null; } catch (e) { return null; } }
+  function tSaveLocal(list) { try { localStorage.setItem(TKEY, JSON.stringify(list)); } catch (e) {} }
+  function fmtDateFull(s) {
+    var d = parseDate(s);
+    if (!s || isNaN(d.getTime())) return s || "—";
+    return DAYS[d.getDay()] + " " + fmtDate(s);
+  }
+  function tFetch(cb) {
+    var local = tLocal();
+    if (db) {
+      withFallback(
+        db.collection("dates").get().then(function (snap) {
+          var out = []; snap.forEach(function (d) { out.push(d.data()); });
+          if (!out.length && local) out = local;
+          out = out.filter(function (x) { return x && x.date; });
+          out.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+          return out;
+        }),
+        6000, function () { return local || []; }, cb
+      );
+    } else cb(local || []);
+  }
+  function tPersist(cb) {
+    tRows.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+    tSaveLocal(tRows);
+    if (db) {
+      var col = db.collection("dates");
+      var jobs = tRows.map(function (x) { return col.doc(x.id).set(x); });
+      Promise.all(jobs).then(function () { cb && cb(true); }).catch(function () { cb && cb(false); });
+    } else if (cb) cb(true);
+  }
+  function tRender() {
+    var list = $("#tList");
+    if (!list) return;
+    list.innerHTML = tRows.map(function (x) {
+      return '<div class="drow"><div class="dcity"><b>' + esc(fmtDateFull(x.date)) + '</b><small dir="ltr">' + esc(x.date) + "</small></div>" +
+        '<button class="icon-btn del" data-tdel="' + esc(x.id) + '" title="حذف"><svg class="ico"><use href="#i-trash"/></svg></button></div>';
+    }).join("");
+    $$("[data-tdel]").forEach(function (b) { b.onclick = function () { tDelete(b.dataset.tdel); }; });
+    var em = $("#tEmpty"); if (em) em.style.display = tRows.length ? "none" : "block";
+  }
+  function tDelete(id) {
+    var x = tRows.filter(function (y) { return y.id === id; })[0];
+    if (!x) return;
+    tRows = tRows.filter(function (y) { return y.id !== id; });
+    tSaveLocal(tRows);
+    if (db) { try { db.collection("dates").doc(id).delete().catch(function () {}); } catch (e) {} }
+    tRender();
+    toast("اتشال تاريخ " + fmtDate(x.date) + " — هيختفي من قوائم الموقع");
+  }
+  $("#tAddBtn").onclick = function () {
+    var f = $("#tForm");
+    f.style.display = "grid";
+    $("#tDate").value = "";
+    $("#tDate").focus();
+  };
+  $("#tCancel").onclick = function () { $("#tForm").style.display = "none"; };
+  $("#tSave").onclick = function () {
+    var v = $("#tDate").value;
+    if (!v) { toast("اختار التاريخ"); return; }
+    if (tRows.filter(function (x) { return x.date === v; })[0]) { toast("التاريخ ده مضاف بالفعل"); return; }
+    tRows.push({ id: v, date: v });
+    tPersist(function (ok) {
+      tRender();
+      $("#tForm").style.display = "none";
+      toast(ok ? "اتضاف تاريخ " + fmtDate(v) + " — هيظهر على الموقع فورًا" : "اتضاف على الجهاز — مش قادر أوصل للسحابة");
     });
   };
 
