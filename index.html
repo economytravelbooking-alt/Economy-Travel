@@ -99,6 +99,7 @@ input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
   .hs-field>span{display:block;width:100%;text-align:center}
   .hs-field .hs-val{width:100%;justify-content:center}
   .hs-field .hs-val .hs-fix{flex:0 1 auto;text-align:center}
+  .hs-select{text-align:center}
 }
 @media (min-width:821px) and (max-width:1000px){
   .hs-row.r1{grid-template-columns:1fr 1fr 1fr;gap:8px}
@@ -111,6 +112,15 @@ input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
 .hs-val{display:flex;align-items:center;gap:7px;min-width:0}
 .hs-val .ico{width:16px;height:16px;color:var(--red);stroke-width:1.9;flex:none}
 .hs-val .hs-fix{flex:1;min-width:0}
+.hs-select{flex:1 1 0;min-width:0;width:auto;appearance:none;-webkit-appearance:none;-moz-appearance:none;border:0;background:transparent;font:700 13px 'Cairo',sans-serif;color:#12161c;padding:0;margin:0;cursor:pointer;text-overflow:ellipsis;outline:0}
+.hs-select::-ms-expand{display:none}
+.hs-select option{color:#12161c;background:#fff;font-weight:600}
+.hs-select:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:6px}
+.hs-select.empty{color:#9aa1ab;font-weight:600}
+.hs-val .hs-chev{width:13px;height:13px;color:#9aa1ab;stroke-width:2.1;flex:none;pointer-events:none}
+.hero .hs-card .df{flex:1 1 0;min-width:0}
+.hero .hs-card .df .df-ico{width:16px;height:16px;color:var(--red);stroke-width:1.9}
+.hero .hs-card .df .df-show{font:700 13px 'Cairo',sans-serif}
 .df{position:relative;display:flex;align-items:center;gap:7px;min-width:0}
 .df input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0}
 .df .df-ico{width:15px;height:15px;color:#9aa1ab;stroke-width:1.8;flex:none}
@@ -576,6 +586,7 @@ try{if(localStorage.getItem("et_theme")==="dark"){document.documentElement.setAt
 <symbol id="i-cal" viewBox="0 0 24 24"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5V10H3V7.5A1.5 1.5 0 0 1 4.5 6Z" fill="currentColor"/><rect x="3" y="10" width="18" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 3.2v4M16 3.2v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
 <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 9h13M14 6l3 3-3 3M20 15H7M10 12l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9.6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z" fill="currentColor"/><path d="M8.6 7.2c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.6l-.4.5c-.1.2-.3.3-.1.6.5.9 1.5 1.8 2.5 2.3.3.1.4.1.6-.1l.5-.6c.2-.2.3-.2.6-.1l1.8.9c.3.1.4.2.5.4.1.5 0 1.1-.3 1.5-.4.5-1 .9-1.7 1-.5 0-1.1 0-2-.4-1.7-.7-3.2-1.9-4.4-3.4-.6-.8-1-1.6-1.1-2.3-.1-.6 0-1.2.3-1.6Z" fill="var(--wa-in,#fff)"/></symbol>
 <symbol id="i-fb" viewBox="0 0 24 24"><path d="M13.6 21v-7.6h2.5l.4-3h-2.9V8.6c0-.9.2-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.1H8v3h2.5V21h3.1Z" fill="currentColor"/></symbol>
@@ -648,12 +659,12 @@ try{if(localStorage.getItem("et_theme")==="dark"){document.documentElement.setAt
         </div>
         <form class="hs-card" id="hsForm" novalidate>
           <div class="hs-row r1">
-            <div class="hs-field"><span>من</span><div class="hs-val"><svg class="ico"><use href="#i-takeoff"/></svg><b class="hs-fix" id="hsFromTxt">—</b></div></div>
-            <div class="hs-field"><span>إلى</span><div class="hs-val"><svg class="ico"><use href="#i-landing"/></svg><b class="hs-fix" id="hsToTxt">—</b></div></div>
-            <div class="hs-field hs-trip"><span>نوع الحجز</span><b class="hs-fix" id="hsTripTxt">ذهاب وعودة</b></div>
+            <div class="hs-field"><span>من</span><div class="hs-val"><svg class="ico"><use href="#i-takeoff"/></svg><select class="hs-select" id="hsFrom" aria-label="من"></select><svg class="ico hs-chev"><use href="#i-chev"/></svg></div></div>
+            <div class="hs-field"><span>إلى</span><div class="hs-val"><svg class="ico"><use href="#i-landing"/></svg><select class="hs-select" id="hsTo" aria-label="إلى"></select><svg class="ico hs-chev"><use href="#i-chev"/></svg></div></div>
+            <div class="hs-field hs-trip"><span>نوع الحجز</span><div class="hs-val"><select class="hs-select" id="hsTrip" aria-label="نوع الحجز"><option value="round">ذهاب وعودة</option><option value="one">ذهاب فقط</option></select><svg class="ico hs-chev"><use href="#i-chev"/></svg></div></div>
             <div class="hs-dates" id="hsDates">
-              <div class="hs-field hs-date"><span>تاريخ الذهاب</span><div class="hs-val"><svg class="ico"><use href="#i-cal"/></svg><b class="hs-fix" id="hsDepartTxt">—</b></div></div>
-              <div class="hs-field hs-date" id="hsRetWrap"><span>تاريخ الرجوع</span><div class="hs-val"><svg class="ico"><use href="#i-cal"/></svg><b class="hs-fix" id="hsReturnTxt">—</b></div></div>
+              <div class="hs-field hs-date"><span>تاريخ الذهاب</span><div class="hs-val"><select class="hs-select" id="hsDepart" aria-label="تاريخ الذهاب"></select><svg class="ico hs-chev"><use href="#i-chev"/></svg></div></div>
+              <div class="hs-field hs-date" id="hsRetWrap"><span>تاريخ الرجوع</span><div class="hs-val"><select class="hs-select" id="hsReturn" aria-label="تاريخ الرجوع"></select><svg class="ico hs-chev"><use href="#i-chev"/></svg></div></div>
             </div>
             <button class="btn btn-red hs-go" id="hsGo" type="submit"><svg class="ico"><use href="#i-search"/></svg> ابحث عن الرحلات</button>
           </div>
@@ -1482,7 +1493,8 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     if (fl) {
       if (fl.from) list = list.filter(function (f) { return f.fromAr === fl.from; });
       if (fl.to) list = list.filter(function (f) { return f.toAr === fl.to; });
-      if (fl.depart) list = list.filter(function (f) { return !f.depart || f.depart >= fl.depart; });
+      if (fl.depart) list = list.filter(function (f) { return !f.depart || f.depart === fl.depart; });
+      if (fl.trip === "round") list = list.filter(function (f) { return !!f.return; });
     }
     if (!all.length) {
       grid.innerHTML = '<div class="fempty"><b>مفيش رحلات متاحة دلوقتي</b><span>تابعنا قريبًا، هنعلن الرحلات الجديدة هنا أول ما تتحدد.</span></div>';
@@ -1570,31 +1582,90 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     if (!hit) return "";
     return hit.fromAr === n ? (hit.fromCode || "") : (hit.toCode || "");
   }
-  /* كل القيم في نموذج البحث ثابتة وبتيجي من إعدادات الأدمن — الزائر مش بيختار حاجة */
+  /* ---------- قوائم المدن في فورم البحث: بتتغذى من الرحلات اللي في لوحة التحكم ---------- */
+  function cityList() {
+    var seen = {}, out = [];
+    (CFG.flights || []).forEach(function (f) {
+      [["fromAr", "fromCode"], ["toAr", "toCode"]].forEach(function (k) {
+        var n = String(f[k[0]] || "").trim();
+        if (!n || seen[n]) return;
+        seen[n] = 1;
+        out.push({ name: n, code: String(f[k[1]] || "").trim().toUpperCase() });
+      });
+    });
+    return out;
+  }
+  /* بيملا القائمة بالمدن من غير تكرار، وبيستبعد مدينة «من» من قائمة «إلى» */
+  function fillCitySelect(sel, keep, exclude) {
+    if (!sel) return "";
+    var list = cityList().filter(function (c) { return c.name !== exclude; });
+    sel.innerHTML = list.map(function (c) {
+      return '<option value="' + esc(c.name) + '">' + esc(cityLabel(c.name, c.code)) + "</option>";
+    }).join("");
+    var pick = list.filter(function (c) { return c.name === keep; })[0] || list[0];
+    sel.value = pick ? pick.name : "";
+    return sel.value;
+  }
+  /* الرحلات اللي على الخط المختار (من ← إلى) */
+  function routeFlights() {
+    return (CFG.flights || []).filter(function (f) { return f.fromAr === state.hsFrom && f.toAr === state.hsTo; });
+  }
+  function uniqDates(list) {
+    var seen = {}, out = [];
+    list.forEach(function (d) {
+      var v = String(d || "").trim();
+      if (!v || seen[v]) return;
+      seen[v] = 1; out.push(v);
+    });
+    return out.sort();
+  }
+  /* تواريخ الذهاب المتاحة على الخط، من غير تكرار ومرتبة */
+  function departDates() {
+    return uniqDates(routeFlights().map(function (f) { return f.depart; }));
+  }
+  /* تواريخ الرجوع المتاحة على الخط، وبعد تاريخ الذهاب المختار */
+  function returnDates() {
+    var dep = state.hsDepart || "";
+    return uniqDates(routeFlights().map(function (f) { return f.return; }).filter(function (r) { return r && (!dep || r >= dep); }));
+  }
+  function fillDateSelect(sel, list, keep) {
+    if (!sel) return "";
+    if (!list.length) {
+      sel.innerHTML = '<option value="" selected disabled>مفيش تواريخ متاحة</option>';
+      sel.classList.add("empty");
+      return "";
+    }
+    sel.classList.remove("empty");
+    sel.innerHTML = list.map(function (d) { return '<option value="' + d + '">' + esc(fmtDate(d)) + "</option>"; }).join("");
+    sel.value = list.indexOf(keep) >= 0 ? keep : list[0];
+    return sel.value;
+  }
+  function hsSyncDates() {
+    var d1 = $("#hsDepart"), d2 = $("#hsReturn");
+    if (d1) state.hsDepart = fillDateSelect(d1, departDates(), state.hsDepart);
+    if (d2) state.hsReturn = fillDateSelect(d2, returnDates(), state.hsReturn);
+  }
+  /* القيم الافتراضية بتيجي من إعدادات الأدمن، والزائر بيغيّرها من القوائم */
   function hsDefaults() {
     var sd = CFG.search || {};
     var first = (CFG.flights || [])[0] || {};
-    var t = new Date(); t.setHours(0, 0, 0, 0);
-    var r = new Date(t.getTime()); r.setDate(r.getDate() + 5);
-    if (!state.hsFrom) state.hsFrom = sd.from || first.fromAr || "";
-    if (!state.hsTo) state.hsTo = sd.to || first.toAr || "";
-    if (!state.hsFromCode) state.hsFromCode = sd.fromCode || cityCode(state.hsFrom);
-    if (!state.hsToCode) state.hsToCode = sd.toCode || cityCode(state.hsTo);
-    if (!state.hsDepart) state.hsDepart = sd.depart || isoDay(t);
-    if (state.hsReturn === undefined) state.hsReturn = sd.trip === "oneway" ? "" : (sd.ret || isoDay(r));
+    if (state.hsTrip === undefined) state.hsTrip = sd.trip === "oneway" ? "one" : "round";
+    var a = $("#hsFrom"), b = $("#hsTo"), tr = $("#hsTrip");
+    if (a) { state.hsFrom = fillCitySelect(a, state.hsFrom || sd.from || first.fromAr, null); state.hsFromCode = cityCode(state.hsFrom); }
+    if (b) { state.hsTo = fillCitySelect(b, state.hsTo || sd.to || first.toAr, state.hsFrom); state.hsToCode = cityCode(state.hsTo); }
+    if (tr) tr.value = state.hsTrip;
+    if (state.hsDepart === undefined) state.hsDepart = sd.depart || "";
+    if (state.hsReturn === undefined) state.hsReturn = sd.ret || "";
+    hsSyncDates();
     hsRenderStatic();
   }
   function hsRenderStatic() {
-    var a = $("#hsFromTxt"), b = $("#hsToTxt"), tr = $("#hsTripTxt"), d1 = $("#hsDepartTxt"), d2 = $("#hsReturnTxt"), w = $("#hsRetWrap"), ds = $("#hsDates");
-    if (a) a.textContent = cityLabel(state.hsFrom, state.hsFromCode || cityCode(state.hsFrom));
-    if (b) b.textContent = cityLabel(state.hsTo, state.hsToCode || cityCode(state.hsTo));
-    if (tr) tr.textContent = state.hsReturn ? "ذهاب وعودة" : "ذهاب فقط";
-    if (d1) d1.textContent = state.hsDepart ? fmtDate(state.hsDepart) : "—";
-    if (d2) d2.textContent = state.hsReturn ? fmtDate(state.hsReturn) : "—";
-    if (w) w.style.display = state.hsReturn ? "" : "none";
-    if (ds) ds.classList.toggle("one", !state.hsReturn);
-    var row = document.querySelector(".hs-row.r1");
-    if (row) row.classList.toggle("one", !state.hsReturn);
+    var one = state.hsTrip === "one";
+    var w = $("#hsRetWrap"), ds = $("#hsDates"), row = document.querySelector(".hs-row.r1"), tr = $("#hsTrip");
+    if (w) w.style.display = one ? "none" : "";
+    if (ds) ds.classList.toggle("one", one);
+    if (row) row.classList.toggle("one", one);
+    if (tr) tr.value = one ? "one" : "round";
     renderHeroStrip();
   }
   function clearHeroFilter() {
@@ -1602,11 +1673,32 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     renderFlights();
   }
   function wireHeroSearch() {
-    if (!$("#hsForm")) return;
-    hsDefaults(); prettyDates(); renderHeroStrip();
-    $("#hsForm").onsubmit = function (e) {
+    var form = $("#hsForm");
+    if (!form) return;
+    hsDefaults(); renderHeroStrip();
+    var a = $("#hsFrom"), b = $("#hsTo"), tr = $("#hsTrip"), d1 = $("#hsDepart"), d2 = $("#hsReturn");
+    /* اختيار «من» بيحدّث «إلى» والتواريخ على طول */
+    if (a) a.onchange = function () {
+      state.hsFrom = a.value; state.hsFromCode = cityCode(a.value);
+      if (b) { state.hsTo = fillCitySelect(b, state.hsTo, state.hsFrom); state.hsToCode = cityCode(state.hsTo); }
+      hsSyncDates(); hsRenderStatic();
+    };
+    if (b) b.onchange = function () {
+      state.hsTo = b.value; state.hsToCode = cityCode(b.value);
+      hsSyncDates(); hsRenderStatic();
+    };
+    if (tr) tr.onchange = function () {
+      state.hsTrip = tr.value === "one" ? "one" : "round";
+      hsRenderStatic();
+    };
+    if (d1) d1.onchange = function () {
+      state.hsDepart = d1.value;
+      hsSyncDates(); hsRenderStatic();
+    };
+    if (d2) d2.onchange = function () { state.hsReturn = d2.value; hsRenderStatic(); };
+    form.onsubmit = function (e) {
       e.preventDefault();
-      state.filter = { from: state.hsFrom, to: state.hsTo, depart: state.hsDepart };
+      state.filter = { from: state.hsFrom, to: state.hsTo, depart: state.hsDepart, trip: state.hsTrip };
       state.adults = 1; state.children = 0; state.infants = 0;
       state.passengers = [];
       renderFlights();
