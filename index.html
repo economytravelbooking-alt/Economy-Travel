@@ -1425,6 +1425,21 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     } else cb(local || []);
   }
 
+  /* ---------- تواريخ بتتضاف من لوحة التحكم ---------- */
+  var TKEY = "et_dates_v1";
+  function localDates() { try { var v = JSON.parse(localStorage.getItem(TKEY) || "null"); return Array.isArray(v) ? v : null; } catch (e) { return null; } }
+  function loadStoreDates(cb) {
+    var f = CFG.firebase || {}, local = localDates();
+    if (f.apiKey && f.projectId) {
+      function ld(src) { return new Promise(function (res, rej) { var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+      ld("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+        .then(function () { return ld("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"); })
+        .then(function () { if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(f); return firebase.firestore().collection("dates").get(); })
+        .then(function (snap) { var out = []; snap.forEach(function (d) { out.push(d.data()); }); cb(out); })
+        .catch(function () { cb(local || []); });
+    } else cb(local || []);
+  }
+
   /* ---------- إعدادات الموقع (بتتحفظ من لوحة التحكم) ---------- */
   var SKEY = "et_settings_v1";
   function localSettings() { try { var v = JSON.parse(localStorage.getItem(SKEY) || "null"); return (v && typeof v === "object") ? v : null; } catch (e) { return null; } }
@@ -1435,14 +1450,6 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     CFG.company = CFG.company || {};
     if (typeof st.facebook === "string") CFG.company.facebook = st.facebook;
     if (typeof st.instagram === "string") CFG.company.instagram = st.instagram;
-    if (st.search && typeof st.search === "object") {
-      CFG.search = st.search;
-      if ($("#hsForm")) {
-        state.hsFrom = ""; state.hsTo = ""; state.hsFromCode = ""; state.hsToCode = "";
-        state.hsDepart = ""; state.hsReturn = undefined;
-        hsDefaults();
-      }
-    }
     initChrome();
   }
   function loadSettingsLocal() { applySettings(localSettings()); }
@@ -1587,8 +1594,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     el.style.display = "inline-flex";
     /* لو فيه رحلة بنفس المسار نروح لحجزها، وإلا الشريط يودّي لقسم الرحلات */
     el.setAttribute("href", match ? "#book/" + match.id : "#flights");
-    var custom = (CFG.search && CFG.search.flightNo) ? String(CFG.search.flightNo).trim() : "";
-    var no = custom || (match && match.details && match.details.flightNo ? match.details.flightNo : "");
+    var no = (match && match.details && match.details.flightNo) ? match.details.flightNo : "";
     txt.textContent = (no ? "رحلة رقم " + no + " | " : "") + cityLabel(from, c1) + " ← " + cityLabel(to, c2);
   }
   /* تواريخ افتراضية: الذهاب النهاردة، والرجوع بعد 5 أيام */
@@ -1771,7 +1777,8 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     return out.sort();
   }
   function departDates() {
-    return uniqDates(routeFlights().map(function (f) { return f.depart; }));
+    var extra = (CFG.dates || []).map(function (d) { return typeof d === "string" ? d : (d && d.date); });
+    return uniqDates(extra.concat(routeFlights().map(function (f) { return f.depart; })));
   }
   function returnDates() {
     var dep = state.hsDepart || "";
@@ -1791,17 +1798,16 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
   }
   /* القيم الافتراضية بتيجي من إعدادات الأدمن، والزائر بيغيّرها من القوائم */
   function hsDefaults() {
-    var sd = CFG.search || {};
     var first = (CFG.flights || [])[0] || {};
     hsBuildDD();
-    if (state.hsTrip === undefined) state.hsTrip = sd.trip === "oneway" ? "one" : "round";
-    if (DD.from) state.hsFrom = fillCityDD(DD.from, state.hsFrom || sd.from || first.fromAr, null);
+    if (state.hsTrip === undefined) state.hsTrip = "round";
+    if (DD.from) state.hsFrom = fillCityDD(DD.from, state.hsFrom || first.fromAr, null);
     state.hsFromCode = cityCode(state.hsFrom);
-    if (DD.to) state.hsTo = fillCityDD(DD.to, state.hsTo || sd.to || first.toAr, state.hsFrom);
+    if (DD.to) state.hsTo = fillCityDD(DD.to, state.hsTo || first.toAr, state.hsFrom);
     state.hsToCode = cityCode(state.hsTo);
     if (DD.trip) DD.trip.setOptions([{ value: "round", label: "ذهاب وعودة" }, { value: "one", label: "ذهاب فقط" }], state.hsTrip);
-    if (state.hsDepart === undefined) state.hsDepart = sd.depart || "";
-    if (state.hsReturn === undefined) state.hsReturn = sd.ret || "";
+    if (state.hsDepart === undefined) state.hsDepart = "";
+    if (state.hsReturn === undefined) state.hsReturn = "";
     hsSyncDates();
     hsRenderStatic();
   }
@@ -2300,6 +2306,11 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     CFG.destinations = list || [];
     try { localStorage.setItem(DKEY, JSON.stringify(CFG.destinations)); } catch (e) {}
     if ($("#hsForm")) { hsDefaults(); renderHeroStrip(); }
+  });
+  loadStoreDates(function (list) {
+    CFG.dates = (list || []).filter(function (d) { return d && d.date; });
+    try { localStorage.setItem(TKEY, JSON.stringify(CFG.dates)); } catch (e) {}
+    if ($("#hsForm")) { hsSyncDates(); hsRenderStatic(); }
   });
   loadStoreFlights(function (list) {
     if (!list) return;
