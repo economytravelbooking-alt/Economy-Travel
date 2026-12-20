@@ -1410,6 +1410,21 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
         .catch(function () { cb(local ? keepUpcoming(local) : null); });
     } else cb(local ? keepUpcoming(local) : null);
   }
+  /* ---------- الوجهات اللي بتتضاف من لوحة التحكم ---------- */
+  var DKEY = "et_dest_v1";
+  function localDest() { try { var v = JSON.parse(localStorage.getItem(DKEY) || "null"); return Array.isArray(v) ? v : null; } catch (e) { return null; } }
+  function loadStoreDest(cb) {
+    var f = CFG.firebase || {}, local = localDest();
+    if (f.apiKey && f.projectId) {
+      function ld(src) { return new Promise(function (res, rej) { var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+      ld("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+        .then(function () { return ld("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"); })
+        .then(function () { if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(f); return firebase.firestore().collection("destinations").get(); })
+        .then(function (snap) { var out = []; snap.forEach(function (d) { out.push(d.data()); }); cb(out); })
+        .catch(function () { cb(local || []); });
+    } else cb(local || []);
+  }
+
   /* ---------- إعدادات الموقع (بتتحفظ من لوحة التحكم) ---------- */
   var SKEY = "et_settings_v1";
   function localSettings() { try { var v = JSON.parse(localStorage.getItem(SKEY) || "null"); return (v && typeof v === "object") ? v : null; } catch (e) { return null; } }
@@ -1588,6 +1603,8 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
   function cityCode(name) {
     var n = String(name || "").trim();
     if (!n) return "";
+    var dst = (CFG.destinations || []).filter(function (d) { return String(d.cityAr || "").trim() === n; })[0];
+    if (dst && dst.code) return String(dst.code).trim().toUpperCase();
     var hit = (CFG.flights || []).filter(function (f) { return f.fromAr === n || f.toAr === n; })[0];
     if (!hit) return "";
     return hit.fromAr === n ? (hit.fromCode || "") : (hit.toCode || "");
@@ -1705,16 +1722,20 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
   /* ---------- المدن والتواريخ: بتتغذى من الرحلات اللي في لوحة التحكم ---------- */
   function cityList() {
     var seenName = {}, seenCode = {}, out = [];
+    function add(name, code) {
+      var n = String(name || "").replace(/\s+/g, " ").trim();
+      var c = String(code || "").trim().toUpperCase();
+      if (!n || seenName[n]) return;
+      if (c && seenCode[c]) return;
+      seenName[n] = 1;
+      if (c) seenCode[c] = 1;
+      out.push({ name: n, code: c });
+    }
+    /* الوجهات المضافة من لوحة التحكم الأول، وبعدها مدن الرحلات */
+    (CFG.destinations || []).forEach(function (d) { add(d.cityAr || d.name, d.code); });
     (CFG.flights || []).forEach(function (f) {
-      [["fromAr", "fromCode"], ["toAr", "toCode"]].forEach(function (k) {
-        var n = String(f[k[0]] || "").replace(/\s+/g, " ").trim();
-        var c = String(f[k[1]] || "").trim().toUpperCase();
-        if (!n || seenName[n]) return;
-        if (c && seenCode[c]) return;
-        seenName[n] = 1;
-        if (c) seenCode[c] = 1;
-        out.push({ name: n, code: c });
-      });
+      add(f.fromAr, f.fromCode);
+      add(f.toAr, f.toCode);
     });
     return out;
   }
@@ -2275,6 +2296,11 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
   wireHeroSearch();
   wire();
   loadFirebase(function (store) { db = store; loadSettingsRemote(store); });
+  loadStoreDest(function (list) {
+    CFG.destinations = list || [];
+    try { localStorage.setItem(DKEY, JSON.stringify(CFG.destinations)); } catch (e) {}
+    if ($("#hsForm")) { hsDefaults(); renderHeroStrip(); }
+  });
   loadStoreFlights(function (list) {
     if (!list) return;
     CFG.flights = list;
