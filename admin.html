@@ -251,7 +251,7 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
   <div class="tabs">
     <button id="tabBtnBookings" class="on"><svg class="ico"><use href="#i-ticket"/></svg> الحجوزات</button>
     <button id="tabBtnFlights"><svg class="ico"><use href="#i-plane"/></svg> الرحلات</button>
-    <button id="tabBtnSearch"><svg class="ico"><use href="#i-search"/></svg> خانة البحث</button>
+    <button id="tabBtnSearch"><svg class="ico"><use href="#i-search"/></svg> الرحلة المثبتة</button>
     <button id="tabBtnSettings"><svg class="ico"><use href="#i-gear"/></svg> الإعدادات</button>
   </div>
   <div id="viewBookings">
@@ -316,8 +316,8 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
 </div><!-- /viewFlights -->
 
 <div id="viewSearch" class="wrap" style="display:none;padding-top:0">
-  <h1 class="page">خانة البحث</h1>
-  <p class="sub">القيم دي بتظهر كنص ثابت في خانة البحث بالصفحة الرئيسية. الزائر مش بيختار ولا بيعدّل حاجة — بيضغط «ابحث عن الرحلات» بس.</p>
+  <h1 class="page">الرحلة المثبتة</h1>
+  <p class="sub">القيم دي بتظهر كنص ثابت في الصفحة الرئيسية. الزائر مش بيختار ولا بيعدّل حاجة — بيضغط «ابحث عن الرحلات» بس.</p>
 
   <div class="panel" style="padding:22px">
     <div class="qgrid">
@@ -333,7 +333,7 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
     </div>
     <p class="muted" style="font-size:12.5px;margin:2px 0 16px">لو سبت التواريخ فاضية، الموقع هيستخدم تاريخ النهاردة للذهاب وبعده 5 أيام للرجوع. كود المطار اختياري، ولو سيبته فاضي الموقع هيجيبه من رحلة بنفس المدينة.</p>
     <div class="mfoot">
-      <button class="btn btn-red" id="qSave">حفظ خانة البحث</button>
+      <button class="btn btn-red" id="qSave">حفظ الرحلة المثبتة</button>
     </div>
   </div>
 </div><!-- /viewSearch -->
@@ -396,7 +396,6 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
         <label>نوع الرحلة في التفاصيل<input id="fType" placeholder="شارتر — مباشرة"></label>
       </div>
       <div class="fgrid" style="margin-top:12px">
-        <label>تواريخ رحلات الشارتر (اختياري — تظهر تحت التواريخ في الكارت، افصل بفاصلة)<input id="fCharter" placeholder="مثال: 23 ديسمبر، 26 ديسمبر"></label>
       </div>
       <div class="fgrid" style="margin-top:12px">
         <label class="fchk"><input type="checkbox" id="fFeat"><span>رحلة مميزة<small>تظهر في شريط الهيرو أعلى الموقع. لو مفيش رحلة مميزة، بيظهر أقرب رحلة قادمة.</small></span></label>
@@ -451,7 +450,6 @@ window.ET_CONFIG = {
      depart/return : التاريخ بصيغة YYYY-MM-DD
      price / childPrice : سعر الفرد وسعر الطفل بالعملة فوق
      badge      : الشريط الأحمر على الصورة (سيبة فاضي لو مش عايزه)
-     charterDates : تواريخ رحلات الشارتر اللي بتظهر تحت التواريخ
   */
   flights: [
     {
@@ -466,7 +464,6 @@ window.ET_CONFIG = {
       infantPrice: 900,
       scope: "domestic",
       badge: "شارتر",
-      charterDates: [],
       details: {
         flightNo: "ET 512", airline: "مصر للطيران", aircraft: "Airbus A320", duration: "1 س 25 د",
         departTime: "07:30", arriveTime: "08:55", baggage: "20 كجم",
@@ -485,7 +482,6 @@ window.ET_CONFIG = {
       infantPrice: 800,
       scope: "domestic",
       badge: "شارتر",
-      charterDates: [],
       details: {
         flightNo: "ET 508", airline: "النيل للطيران", aircraft: "Airbus A320", duration: "1 س 10 د",
         departTime: "09:15", arriveTime: "10:25", baggage: "20 كجم",
@@ -504,7 +500,6 @@ window.ET_CONFIG = {
       infantPrice: 2000,
       scope: "international",
       badge: "شارتر دولي",
-      charterDates: [],
       details: {
         flightNo: "ET 302", airline: "إير كايرو", aircraft: "Boeing 737-800", duration: "1 س 45 د",
         departTime: "13:40", arriveTime: "16:25", baggage: "23 كجم",
@@ -919,7 +914,6 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     $("#fDuration").value = x && x.details ? (x.details.duration || "") : "";
     $("#fStops").value = x && x.details ? (x.details.stops || "") : "";
     $("#fType").value = x && x.details ? (x.details.type || "") : "";
-    $("#fCharter").value = x && x.charterDates ? x.charterDates.join("، ") : "";
     $("#fFeat").checked = !!(x && x.featured);
     fImgData = x ? (x.imageData || "") : "";
     fPreview();
@@ -1033,20 +1027,17 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
       aircraft: $("#fAircraft").value.trim(), duration: $("#fDuration").value.trim(),
       stops: $("#fStops").value.trim(), type: $("#fType").value.trim()
     };
-    var charter = $("#fCharter").value.split(/[،,]/).map(function (v) { return v.trim(); }).filter(Boolean);
     if (o.featured) fRows.forEach(function (x) { x.featured = false; });
     var prev = fEditId ? fById(fEditId) : null;
     if (prev) {
       o.id = prev.id;
       o.image = prev.image || "";
       o.details = Object.assign({}, prev.details || {}, det);
-      o.charterDates = charter;
       o.order = prev.order;
       fRows = fRows.map(function (x) { return x.id === o.id ? o : x; });
     } else {
       o.id = "f" + Date.now().toString(36);
       o.details = det;
-      o.charterDates = charter;
       o.order = fRows.length;
       fRows.push(o);
     }
@@ -1157,7 +1148,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     sCache = obj;
     sPersist(obj, function (cloudOk, localOk) {
       if (!localOk) { toast("مش قادر أحفظ على الجهاز ده — اتأكد إن التخزين في المتصفح مش مقفول"); return; }
-      if (cloudOk) toast("تم حفظ خانة البحث — هتظهر على الصفحة الرئيسية فورًا");
+      if (cloudOk) toast("تم حفظ الرحلة المثبتة — هتظهر على الصفحة الرئيسية فورًا");
       else toast("اتحفظت على الجهاز ده، لكن الحفظ في قاعدة البيانات فشل");
     });
   };
