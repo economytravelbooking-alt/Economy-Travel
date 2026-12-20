@@ -126,6 +126,10 @@ input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
 .hs-opt{padding:9px 11px;border-radius:8px;font:600 13px 'Cairo',sans-serif;color:#12161c;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hs-opt:hover,.hs-opt.act{background:#f4f6f9}
 .hs-opt[aria-selected="true"]{background:var(--red-soft);color:var(--red);font-weight:700}
+.hs-opt.dis{color:#a8aeb8;cursor:not-allowed}
+.hs-opt.dis:hover{background:none}
+.hs-opt-note{display:block;font-style:normal;font-size:11.5px;font-weight:600;color:#8f96a1;margin-top:2px}
+.hs-opt[aria-selected="true"] .hs-opt-note{color:inherit;opacity:.8}
 .hs-empty{padding:10px 11px;font:600 12.5px 'Cairo',sans-serif;color:#9aa1ab;text-align:center}
 .hs-val .hs-chev{width:13px;height:13px;color:#9aa1ab;stroke-width:2.1;flex:none;pointer-events:none}
 .hero .hs-card .df{flex:1 1 0;min-width:0}
@@ -1610,7 +1614,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
         menu.innerHTML = '<div class="hs-empty">' + esc(api.emptyText) + "</div>";
       } else {
         menu.innerHTML = api.opts.map(function (o, i) {
-          return '<div class="hs-opt" role="option" data-i="' + i + '" aria-selected="' + (o.value === api.value ? "true" : "false") + '">' + esc(o.label) + "</div>";
+          return '<div class="hs-opt' + (o.disabled ? " dis" : "") + '" role="option" data-i="' + i + '" aria-selected="' + (o.value === api.value ? "true" : "false") + '" aria-disabled="' + (o.disabled ? "true" : "false") + '">' + esc(o.label) + (o.note ? '<i class="hs-opt-note">' + esc(o.note) + "</i>" : "") + "</div>";
         }).join("");
       }
       var hit = api.opts.filter(function (o) { return o.value === api.value; })[0];
@@ -1641,6 +1645,11 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     function pick(k) {
       var o = api.opts[k];
       if (!o) return;
+      if (o.disabled) {
+        closeMenu();
+        if (api.onDisabled) api.onDisabled(o);
+        return;
+      }
       var changed = o.value !== api.value;
       api.value = o.value;
       paint();
@@ -1682,8 +1691,9 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     });
     api.setOptions = function (list, keep) {
       api.opts = (list || []).slice();
-      var keepOk = api.opts.filter(function (o) { return o.value === keep; })[0];
-      api.value = keepOk ? keep : (api.opts[0] ? api.opts[0].value : "");
+      var keepOk = api.opts.filter(function (o) { return o.value === keep && !o.disabled; })[0];
+      var firstOk = api.opts.filter(function (o) { return !o.disabled; })[0];
+      api.value = keepOk ? keep : (firstOk ? firstOk.value : (api.opts[0] ? api.opts[0].value : ""));
       paint();
       return api.value;
     };
@@ -1743,6 +1753,19 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     });
     return out.sort();
   }
+  /* فيه رحلة عودة متاحة على المسار المختار؟ */
+  function roundAvailable() {
+    return routeFlights().some(function (f) { return !!f.return; });
+  }
+  /* خيارات نوع الحجز: «ذهاب وعودة» بتتفتح بس لو فيه رحلة عودة على المسار ده */
+  function tripOptions() {
+    var ok = roundAvailable();
+    var any = routeFlights().length > 0;
+    return [
+      { value: "round", label: "ذهاب وعودة", disabled: !ok, note: ok ? "" : (any ? "مفيش رحلات عودة على المسار ده" : "مفيش رحلات على المسار ده") },
+      { value: "one", label: "ذهاب فقط" }
+    ];
+  }
   function departDates() {
     return uniqDates(routeFlights().map(function (f) { return f.depart; }));
   }
@@ -1771,19 +1794,23 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     state.hsFromCode = cityCode(state.hsFrom);
     if (DD.to) state.hsTo = fillCityDD(DD.to, state.hsTo || first.toAr, state.hsFrom);
     state.hsToCode = cityCode(state.hsTo);
-    if (DD.trip) DD.trip.setOptions([{ value: "round", label: "ذهاب وعودة" }, { value: "one", label: "ذهاب فقط" }], state.hsTrip);
+    if (DD.trip) DD.trip.setOptions(tripOptions(), state.hsTrip);
     if (state.hsDepart === undefined) state.hsDepart = "";
     if (state.hsReturn === undefined) state.hsReturn = "";
     hsSyncDates();
     hsRenderStatic();
   }
-  function hsRenderStatic() {
+  function hsRenderStatic(notify) {
+    if (state.hsTrip === "round" && !roundAvailable()) {
+      state.hsTrip = "one";
+      if (notify) toast(routeFlights().length ? "مفيش رحلات عودة على المسار ده — اتحوّل لـ«ذهاب فقط»" : "مفيش رحلات على المسار ده — اتحوّل لـ«ذهاب فقط»");
+    }
     var one = state.hsTrip === "one";
     var w = $("#hsRetWrap"), ds = $("#hsDates"), row = document.querySelector(".hs-row.r1");
     if (w) w.style.display = one ? "none" : "";
     if (ds) ds.classList.toggle("one", one);
     if (row) row.classList.toggle("one", one);
-    if (DD.trip && DD.trip.opts.length) DD.trip.setOptions([{ value: "round", label: "ذهاب وعودة" }, { value: "one", label: "ذهاب فقط" }], state.hsTrip);
+    if (DD.trip && DD.trip.opts.length) DD.trip.setOptions(tripOptions(), state.hsTrip);
     renderHeroStrip();
   }
   function clearHeroFilter() {
@@ -1811,17 +1838,23 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     if (DD.from) DD.from.onChange = function (v) {
       state.hsFrom = v; state.hsFromCode = cityCode(v);
       if (DD.to) { state.hsTo = fillCityDD(DD.to, state.hsTo, v); state.hsToCode = cityCode(state.hsTo); }
-      hsSyncDates(); hsRenderStatic();
+      hsSyncDates(); hsRenderStatic(true);
     };
     if (DD.to) DD.to.onChange = function (v) {
       state.hsTo = v; state.hsToCode = cityCode(v);
-      hsSyncDates(); hsRenderStatic();
+      hsSyncDates(); hsRenderStatic(true);
     };
-    if (DD.trip) DD.trip.onChange = function (v) { state.hsTrip = v; hsRenderStatic(); };
+    if (DD.trip) {
+      DD.trip.onChange = function (v) { state.hsTrip = v; hsRenderStatic(); };
+      DD.trip.onDisabled = function (o) {
+        toast(o.value === "round" ? (routeFlights().length ? "مفيش رحلات عودة على المسار ده — اختار «ذهاب فقط»" : "مفيش رحلات على المسار ده دلوقتي") : "الاختيار ده مش متاح دلوقتي");
+      };
+    }
     if (DD.depart) DD.depart.onChange = function (v) { state.hsDepart = v; hsSyncDates(); hsRenderStatic(); };
     if (DD.ret) DD.ret.onChange = function (v) { state.hsReturn = v; hsRenderStatic(); };
     form.onsubmit = function (e) {
       e.preventDefault();
+      if (state.hsTrip === "round" && !roundAvailable()) { state.hsTrip = "one"; hsRenderStatic(); }
       state.filter = { from: state.hsFrom, to: state.hsTo, depart: state.hsDepart, trip: state.hsTrip };
       state.adults = 1; state.children = 0; state.infants = 0;
       state.passengers = [];
