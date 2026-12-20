@@ -125,17 +125,36 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
 .ord button:disabled{opacity:.35;cursor:default}
 .thumb{width:44px;height:34px;border-radius:7px;object-fit:cover;display:block;border:1px solid #e2e5ea}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qgrid{display:grid;grid-template-columns:1.5fr .62fr 1.5fr .62fr;gap:12px}
+.qgrid3{grid-template-columns:1fr 1fr 1fr;margin-top:12px}
+.qgrid label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:#4b5563}
+.qgrid input,.qgrid select{border:1px solid #d8dce2;border-radius:9px;padding:9px 11px;font:inherit;font-size:13.5px;color:#12161c;background:#fff;width:100%}
+.qgrid input:focus,.qgrid select:focus{outline:none;border-color:#e11d33;box-shadow:0 0 0 3px rgba(225,29,51,.09)}
 .fgrid label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:#4b5563}
 .fgrid input,.fgrid select{border:1px solid #d8dce2;border-radius:9px;padding:9px 11px;font:inherit;font-size:13.5px;color:#12161c;background:#fff;width:100%}
 .fgrid input:focus,.fgrid select:focus{outline:none;border-color:#e11d33;box-shadow:0 0 0 3px rgba(225,29,51,.09)}
 .fup{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:12.5px;font-weight:700;color:#4b5563}
 .fup input{font-size:12.5px;font-weight:400}
-.fprev{margin-top:10px;display:none}
+.fprev{margin-top:10px;display:none;position:relative}
+.fprev .del{position:absolute;top:8px;inset-inline-start:8px;background:rgba(17,22,28,.82);color:#fff;border:0;border-radius:9px;padding:7px 12px;font:700 12px 'Cairo',sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+.fprev .del:hover{background:#d81f2a}
+.fprev .del svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
 .fprev img{width:100%;max-height:150px;object-fit:cover;border-radius:11px;border:1px solid #e2e5ea}
+.fhint{margin-top:8px;font-size:12px;color:#8a919c}
+.df{position:relative;display:flex;align-items:center;gap:7px}
+.df input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0}
+.df .df-ico{width:14px;height:14px;color:#9aa1ab;stroke-width:1.8;flex:none}
+.df .df-show{display:block;font:700 12.5px 'Cairo',sans-serif;color:#12161c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0}
+.df .df-show.empty{color:#9aa1ab;font-weight:600}
+.fchk{display:flex;align-items:center;gap:10px;border:1px solid #e3e7ee;border-radius:10px;padding:11px 13px;font-size:12.5px;font-weight:700;color:#4b5563;cursor:pointer}
+.fchk input{width:17px;height:17px;accent-color:#d81f2a;cursor:pointer}
+.fchk small{display:block;font-size:11.5px;font-weight:600;color:#8a919c;margin-top:2px}
 .mfoot{display:flex;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid #eceef1}
 .mfoot .btn{flex:1;justify-content:center}
-@media (max-width:700px){.fgrid{grid-template-columns:1fr}}
+@media (max-width:700px){.fgrid{grid-template-columns:1fr}.qgrid,.qgrid3{grid-template-columns:1fr 1fr}}
 @media (max-width:900px){
+  .tabs{overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .tabs button{flex:0 0 auto;padding:9px 14px;font-size:13px}
   .stats{grid-template-columns:1fr 1fr}
   .dl{grid-template-columns:1fr 1fr}
   .top-title,.top-sep{display:none}
@@ -146,6 +165,8 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
 
 /* ===== تسجيل الدخول ===== */
 .auth{position:fixed;inset:0;background:#eef1f5;z-index:200;display:flex;align-items:center;justify-content:center;padding:24px}
+.thint{display:block;margin-top:5px;font-size:11px;font-weight:600;color:#8a919c;letter-spacing:0}
+#fModal input::placeholder{color:#b6bcc6;font-weight:500}
 .auth-card{background:#fff;border:1px solid #e3e7ee;border-radius:18px;box-shadow:0 18px 50px rgba(16,24,40,.12);width:100%;max-width:400px;padding:30px 28px 26px;text-align:center}
 .auth-card .auth-logo{width:64px;height:50px;margin:0 auto 14px;display:block}
 .auth-card h2{font-size:20px;margin:0 0 6px}
@@ -230,6 +251,7 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
   <div class="tabs">
     <button id="tabBtnBookings" class="on"><svg class="ico"><use href="#i-ticket"/></svg> الحجوزات</button>
     <button id="tabBtnFlights"><svg class="ico"><use href="#i-plane"/></svg> الرحلات</button>
+    <button id="tabBtnSearch"><svg class="ico"><use href="#i-search"/></svg> خانة البحث</button>
     <button id="tabBtnSettings"><svg class="ico"><use href="#i-gear"/></svg> الإعدادات</button>
   </div>
   <div id="viewBookings">
@@ -293,6 +315,29 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
   </div>
 </div><!-- /viewFlights -->
 
+<div id="viewSearch" class="wrap" style="display:none;padding-top:0">
+  <h1 class="page">خانة البحث</h1>
+  <p class="sub">القيم دي بتظهر كنص ثابت في خانة البحث بالصفحة الرئيسية. الزائر مش بيختار ولا بيعدّل حاجة — بيضغط «ابحث عن الرحلات» بس.</p>
+
+  <div class="panel" style="padding:22px">
+    <div class="qgrid">
+      <label>«من» — اسم المدينة<input id="qFrom" placeholder="القاهرة"></label>
+      <label>«من» — كود المطار<input id="qFromCode" dir="ltr" style="text-align:left" maxlength="4" placeholder="CAI"></label>
+      <label>«إلى» — اسم المدينة<input id="qTo" placeholder="أسوان"></label>
+      <label>«إلى» — كود المطار<input id="qToCode" dir="ltr" style="text-align:left" maxlength="4" placeholder="ASW"></label>
+    </div>
+    <div class="qgrid qgrid3">
+      <label>نوع الرحلة<select id="qTrip"><option value="round">ذهاب وعودة</option><option value="oneway">ذهاب فقط</option></select></label>
+      <label>تاريخ الذهاب<input id="qDepart" type="date"></label>
+      <label id="qRetWrap">تاريخ الرجوع<input id="qReturn" type="date"></label>
+    </div>
+    <p class="muted" style="font-size:12.5px;margin:2px 0 16px">لو سبت التواريخ فاضية، الموقع هيستخدم تاريخ النهاردة للذهاب وبعده 5 أيام للرجوع. كود المطار اختياري، ولو سيبته فاضي الموقع هيجيبه من رحلة بنفس المدينة.</p>
+    <div class="mfoot">
+      <button class="btn btn-red" id="qSave">حفظ خانة البحث</button>
+    </div>
+  </div>
+</div><!-- /viewSearch -->
+
 <div id="viewSettings" class="wrap" style="display:none;padding-top:0">
   <h1 class="page">إعدادات الموقع</h1>
   <p class="sub">أي حاجة تكتبها هنا بتظهر على الموقع على طول، من غير ما تفتح الكود.</p>
@@ -310,6 +355,7 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
       <button class="btn btn-ghost" id="sReset">استعادة القيم الأصلية</button>
     </div>
   </div>
+
 </div><!-- /viewSettings -->
 
 <div class="modal" id="fModal">
@@ -322,7 +368,7 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
       <div class="fgrid">
         <label>من (المدينة)<input id="fFromAr" placeholder="القاهرة"></label>
         <label>كود مطار الإقلاع<input id="fFromCode" placeholder="CAI" maxlength="4"></label>
-        <label>إلى (الوجهة)<input id="fToAr" placeholder="أسوان"></label>
+        <label>إلى (المدينة)<input id="fToAr" placeholder="أسوان"></label>
         <label>كود مطار الوصول<input id="fToCode" placeholder="ASW" maxlength="4"></label>
         <label>نوع الحجز<select id="fTrip"><option value="round">ذهاب وعودة</option><option value="oneway">ذهاب فقط</option></select></label>
         <label>تاريخ الذهاب<input id="fDepart" type="date"></label>
@@ -332,17 +378,17 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
         <label>سعر الرضيع (اختياري)<input id="fInfant" type="number" min="0" step="50"></label>
         <label>نوع المسار<select id="fScope"><option value="domestic">محلية (بطاقة الرقم القومي)</option><option value="international">دولية (جواز سفر)</option></select></label>
         <label>نوع الرحلة<select id="fBadge"><option value="شارتر">شارتر</option><option value="شارتر دولي">شارتر دولي</option><option value="مجدولة">مجدولة</option></select></label>
-        <label>صورة الوجهة<select id="fImage"><option value="aswan">أسوان — صورة جاهزة</option><option value="luxor">الأقصر — صورة جاهزة</option><option value="amman">عمّان — صورة جاهزة</option></select></label>
       </div>
-      <label class="fup">أو ارفع صورة من جهازك (اختياري)
+      <label class="fup">صورة الرحلة (تظهر في الكارت وصفحة الحجز)
         <input id="fFile" type="file" accept="image/*">
       </label>
-      <div class="fprev" id="fPrev"><img id="fPrevImg" alt=""></div>
+      <div class="fprev" id="fPrev"><img id="fPrevImg" alt=""><button type="button" class="del" id="fImgDel"><svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.8h5V7M6.4 7l.9 12.2c0 .8.7 1.4 1.5 1.4h6.4c.8 0 1.5-.6 1.5-1.4L17.6 7" stroke-linecap="round" stroke-linejoin="round"/></svg>حذف الصورة</button></div>
+      <div class="fhint" id="fImgHint" style="display:none">مفيش صورة مرفوعة — الكارت هيستخدم الصورة الافتراضية.</div>
       <div class="fgrid" style="margin-top:12px">
         <label>شركة الطيران<input id="fAirline" placeholder="مصر للطيران"></label>
         <label>رقم الرحلة (اختياري)<input id="fNo" placeholder="ET 512"></label>
-        <label>وقت الإقلاع<input id="fDepT" type="time"></label>
-        <label>وقت الوصول<input id="fArrT" type="time"></label>
+        <label>وقت الإقلاع<input id="fDepT" type="text" inputmode="numeric" maxlength="5" placeholder="" dir="ltr" style="text-align:left"><small class="thint">بنظام 24 ساعة</small></label>
+        <label>وقت الوصول<input id="fArrT" type="text" inputmode="numeric" maxlength="5" placeholder="" dir="ltr" style="text-align:left"><small class="thint">بنظام 24 ساعة</small></label>
         <label>وزن الأمتعة<input id="fBag" placeholder="مثال: 23 كجم"></label>
         <label>الطائرة<input id="fAircraft" placeholder="Airbus A320"></label>
         <label>مدة الرحلة<input id="fDuration" placeholder="1 س 25 د"></label>
@@ -351,6 +397,9 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
       </div>
       <div class="fgrid" style="margin-top:12px">
         <label>تواريخ رحلات الشارتر (اختياري — تظهر تحت التواريخ في الكارت، افصل بفاصلة)<input id="fCharter" placeholder="مثال: 23 ديسمبر، 26 ديسمبر"></label>
+      </div>
+      <div class="fgrid" style="margin-top:12px">
+        <label class="fchk"><input type="checkbox" id="fFeat"><span>رحلة مميزة<small>تظهر في شريط الهيرو أعلى الموقع. لو مفيش رحلة مميزة، بيظهر أقرب رحلة قادمة.</small></span></label>
       </div>
       <div class="mfoot">
         <button class="btn btn-red" id="fSave">حفظ الرحلة</button>
@@ -398,7 +447,7 @@ window.ET_CONFIG = {
   },
 
   /* ---- الرحلات القادمة ----
-     image      : aswan / luxor / amman  (صور الوجهات المدمجة في الموقع)
+     image      : aswan / luxor / amman  (صور المدن المدمجة في الموقع)
      depart/return : التاريخ بصيغة YYYY-MM-DD
      price / childPrice : سعر الفرد وسعر الطفل بالعملة فوق
      badge      : الشريط الأحمر على الصورة (سيبة فاضي لو مش عايزه)
@@ -752,7 +801,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
   var FKEY = "et_flights_v1";
   var fRows = [], fEditId = null, fImgData = "";
 
-  function fLocal() { try { var v = JSON.parse(localStorage.getItem(FKEY) || "null"); return (v && v.length) ? v : null; } catch (e) { return null; } }
+  function fLocal() { try { var v = JSON.parse(localStorage.getItem(FKEY) || "null"); return Array.isArray(v) ? v : null; } catch (e) { return null; } }
   function fSeed() { return (CFG.flights || []).map(function (x, i) { var o = JSON.parse(JSON.stringify(x)); o.order = i; return o; }); }
   function fSaveLocal(list) { try { localStorage.setItem(FKEY, JSON.stringify(list)); } catch (e) {} }
   function todayStr() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
@@ -861,24 +910,76 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     $("#fScope").value = x ? (x.scope || "domestic") : "domestic";
     $("#fAirline").value = x && x.details ? (x.details.airline || "") : "";
     $("#fBadge").value = x ? (x.badge || "شارتر") : "شارتر";
-    $("#fImage").value = x ? (x.image || "aswan") : "aswan";
+
     $("#fNo").value = x && x.details ? (x.details.flightNo || "") : "";
-    $("#fDepT").value = x && x.details ? (x.details.departTime || "") : "";
-    $("#fArrT").value = x && x.details ? (x.details.arriveTime || "") : "";
+    $("#fDepT").value = x && x.details ? fmtT(x.details.departTime) : "";
+    $("#fArrT").value = x && x.details ? fmtT(x.details.arriveTime) : "";
     $("#fBag").value = x && x.details ? (x.details.baggage || "") : "";
     $("#fAircraft").value = x && x.details ? (x.details.aircraft || "") : "";
     $("#fDuration").value = x && x.details ? (x.details.duration || "") : "";
     $("#fStops").value = x && x.details ? (x.details.stops || "") : "";
     $("#fType").value = x && x.details ? (x.details.type || "") : "";
     $("#fCharter").value = x && x.charterDates ? x.charterDates.join("، ") : "";
+    $("#fFeat").checked = !!(x && x.featured);
     fImgData = x ? (x.imageData || "") : "";
     fPreview();
+    prettyDates($("#fModal"));
     $("#fModal").classList.add("open");
   }
   function fPreview() {
     var box = $("#fPrev"), img = $("#fPrevImg");
     if (fImgData) { img.src = fImgData; box.style.display = "block"; }
     else { box.style.display = "none"; img.removeAttribute("src"); }
+    var h = $("#fImgHint"); if (h) h.style.display = fImgData ? "none" : "block";
+  }
+  $("#fImgDel").onclick = function () {
+    fImgData = ""; $("#fFile").value = ""; fPreview(); toast("تم حذف الصورة — هتترجع الافتراضية");
+  };
+  /* الوقت 24 ساعة: بيقبل 1430 أو 14.30 أو 2:30 م ويحوّلها لـ 14:30 */
+  function fmtT(v) {
+    var s = String(v == null ? "" : v).trim();
+    if (!s) return "";
+    var ap = "", m = s.match(/^(\d{1,2})[:.](\d{1,2})\s*([AaPp]\.?[Mm]\.?|ص|م)?$/);
+    if (m) { ap = m[3] || ""; }
+    else {
+      var m2 = s.match(/^(\d{3,4})$/);
+      if (!m2) return s;
+      var d4 = ("000" + m2[1]).slice(-4);
+      m = [0, d4.slice(0, 2), d4.slice(2)];
+    }
+    var h = Number(m[1]), mi = Number(m[2]);
+    if (/^(pm|p\.m\.|م)$/i.test(ap) && h < 12) h += 12;
+    if (/^(am|a\.m\.|ص)$/i.test(ap) && h === 12) h = 0;
+    if (!(h >= 0 && h < 24) || !(mi >= 0 && mi < 60)) return "";
+    return ("0" + h).slice(-2) + ":" + ("0" + mi).slice(-2);
+  }
+  function prettyDates(root) {
+    var scope = root || document;
+    Array.prototype.forEach.call(scope.querySelectorAll ? scope.querySelectorAll("input[type=date]") : [], function (inp) {
+      if (inp.__pd) { if (inp.__sync) inp.__sync(); return; }
+      inp.__pd = true;
+      var wrap = document.createElement("span");
+      wrap.className = "df";
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+      wrap.insertAdjacentHTML("afterbegin", '<svg class="ico df-ico"><use href="#i-cal"/></svg>');
+      var show = document.createElement("span");
+      show.className = "df-show";
+      wrap.appendChild(show);
+      function sync() {
+        var v = inp.value;
+        show.textContent = v ? fmtDate(v) : "يوم / شهر / سنة";
+        show.classList.toggle("empty", !v);
+      }
+      inp.addEventListener("change", sync);
+      inp.addEventListener("input", sync);
+      wrap.addEventListener("click", function (e) {
+        if (e.target === inp) return;
+        try { inp.showPicker(); } catch (err) { inp.focus(); }
+      });
+      inp.__sync = sync;
+      sync();
+    });
   }
   function fClose() { $("#fModal").classList.remove("open"); fEditId = null; fImgData = ""; }
 
@@ -893,11 +994,11 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     rd.onload = function (ev) {
       var im = new Image();
       im.onload = function () {
-        var max = 1100, w = im.width, h = im.height;
+        var max = 1000, w = im.width, h = im.height;
         if (w > max) { h = Math.round(h * max / w); w = max; }
         var c = document.createElement("canvas"); c.width = w; c.height = h;
         c.getContext("2d").drawImage(im, 0, 0, w, h);
-        fImgData = c.toDataURL("image/jpeg", 0.82);
+        fImgData = c.toDataURL("image/jpeg", 0.75);
         fPreview();
       };
       im.src = ev.target.result;
@@ -919,8 +1020,8 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
       infantPrice: Number($("#fInfant").value) || 0,
       scope: $("#fScope").value || "domestic",
       badge: $("#fBadge").value,
-      image: $("#fImage").value,
-      imageData: fImgData || ""
+      imageData: fImgData || "",
+      featured: $("#fFeat").checked
     };
     if (!o.fromAr || !o.toAr || !o.depart) { toast("لازم تكتب من وإلى وتاريخ الذهاب"); return; }
     if (!o.price) { toast("لازم تكتب سعر البالغ"); return; }
@@ -928,14 +1029,16 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     if (o.tripType !== "oneway" && o.return < o.depart) { toast("تاريخ الرجوع قبل تاريخ الذهاب"); return; }
     var det = {
       flightNo: $("#fNo").value.trim(), airline: $("#fAirline").value.trim(),
-      departTime: $("#fDepT").value, arriveTime: $("#fArrT").value, baggage: $("#fBag").value.trim(),
+      departTime: fmtT($("#fDepT").value), arriveTime: fmtT($("#fArrT").value), baggage: $("#fBag").value.trim(),
       aircraft: $("#fAircraft").value.trim(), duration: $("#fDuration").value.trim(),
       stops: $("#fStops").value.trim(), type: $("#fType").value.trim()
     };
     var charter = $("#fCharter").value.split(/[،,]/).map(function (v) { return v.trim(); }).filter(Boolean);
+    if (o.featured) fRows.forEach(function (x) { x.featured = false; });
     var prev = fEditId ? fById(fEditId) : null;
     if (prev) {
       o.id = prev.id;
+      o.image = prev.image || "";
       o.details = Object.assign({}, prev.details || {}, det);
       o.charterDates = charter;
       o.order = prev.order;
@@ -947,7 +1050,11 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
       o.order = fRows.length;
       fRows.push(o);
     }
-    fPersist(function () { fRender(); fSyncSite(); fClose(); toast(prev ? "تم تعديل الرحلة" : "تمت إضافة الرحلة"); });
+    fPersist(function (ok) {
+      fRender(); fSyncSite(); fClose();
+      if (ok === false) toast("الرحلة اتحفظت على الجهاز، بس التخزين السحابي مش متاح دلوقتي");
+      else toast(prev ? "تم تعديل الرحلة" : "تمت إضافة الرحلة");
+    });
   };
 
   /* ==================== إعدادات الموقع ==================== */
@@ -989,6 +1096,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     $("#sWa").value = (x.whatsapp !== undefined ? x.whatsapp : d.whatsapp) || "";
     $("#sFb").value = (x.facebook !== undefined ? x.facebook : d.facebook) || "";
     $("#sIg").value = (x.instagram !== undefined ? x.instagram : d.instagram) || "";
+    prettyDates($("#viewSettings"));
   }
   function sPersist(obj, cb) {
     obj.updatedAt = Date.now();
@@ -1006,7 +1114,9 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     var phone = $("#sPhone").value.trim();
     var wa = sNormWa($("#sWa").value || phone);
     if (!wa || wa.length < 8) { toast("اكتب رقم واتساب صح"); return; }
+    var cur = sCache || sLocal() || {};
     var obj = { phone: phone || ("+" + wa), whatsapp: wa, facebook: $("#sFb").value.trim(), instagram: $("#sIg").value.trim() };
+    if (cur.search) obj.search = cur.search;
     sCache = obj;
     sPersist(obj, function (cloudOk, localOk) {
       $("#sWa").value = wa;
@@ -1014,6 +1124,41 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
       if (!localOk) { toast("مش قادر أحفظ على الجهاز ده — اتأكد إن التخزين في المتصفح مش مقفول"); return; }
       if (cloudOk) toast("تم حفظ الإعدادات — هتظهر على الموقع فورًا");
       else toast("اتحفظت على الجهاز ده، لكن الحفظ في قاعدة البيانات فشل — راجع صلاحيات Firestore");
+    });
+  };
+  function qTripToggle() {
+    var one = $("#qTrip") && $("#qTrip").value === "oneway";
+    var w = $("#qRetWrap");
+    if (w) w.style.display = one ? "none" : "";
+  }
+  function qFill() {
+    var x = sCache || sLocal() || {};
+    var sd = x.search || {};
+    if ($("#qFrom")) $("#qFrom").value = sd.from || "";
+    if ($("#qFromCode")) $("#qFromCode").value = String(sd.fromCode || "").toUpperCase();
+    if ($("#qTo")) $("#qTo").value = sd.to || "";
+    if ($("#qToCode")) $("#qToCode").value = String(sd.toCode || "").toUpperCase();
+    if ($("#qTrip")) $("#qTrip").value = sd.trip === "oneway" ? "oneway" : "round";
+    if ($("#qDepart")) $("#qDepart").value = sd.depart || "";
+    if ($("#qReturn")) $("#qReturn").value = sd.ret || "";
+    qTripToggle();
+  }
+  if ($("#qTrip")) $("#qTrip").onchange = qTripToggle;
+  $("#qSave").onclick = function () {
+    var from = $("#qFrom").value.trim(), to = $("#qTo").value.trim();
+    var fromCode = $("#qFromCode").value.trim().toUpperCase(), toCode = $("#qToCode").value.trim().toUpperCase();
+    var trip = $("#qTrip").value === "oneway" ? "oneway" : "round";
+    var dep = $("#qDepart").value, ret = trip === "oneway" ? "" : $("#qReturn").value;
+    if (!from || !to) { toast("اكتب اسم المدينة في «من» و«إلى»"); return; }
+    if (trip === "round" && dep && ret && ret < dep) { toast("تاريخ الرجوع قبل تاريخ الذهاب"); return; }
+    var obj = Object.assign({}, sCache || sLocal() || {}, {
+      search: { from: from, fromCode: fromCode, to: to, toCode: toCode, trip: trip, depart: dep, ret: ret }
+    });
+    sCache = obj;
+    sPersist(obj, function (cloudOk, localOk) {
+      if (!localOk) { toast("مش قادر أحفظ على الجهاز ده — اتأكد إن التخزين في المتصفح مش مقفول"); return; }
+      if (cloudOk) toast("تم حفظ خانة البحث — هتظهر على الصفحة الرئيسية فورًا");
+      else toast("اتحفظت على الجهاز ده، لكن الحفظ في قاعدة البيانات فشل");
     });
   };
   $("#sReset").onclick = function () {
@@ -1026,19 +1171,23 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
 
   /* تبويبات */
   function showView(which) {
-    var isB = which === "bookings", isF = which === "flights", isS = which === "settings";
+    var isB = which === "bookings", isF = which === "flights", isS = which === "settings", isQ = which === "search";
     $("#viewBookings").style.display = isB ? "block" : "none";
     $("#viewFlights").style.display = isF ? "block" : "none";
+    $("#viewSearch").style.display = isQ ? "block" : "none";
     $("#viewSettings").style.display = isS ? "block" : "none";
     $("#tabBtnBookings").classList.toggle("on", isB);
     $("#tabBtnFlights").classList.toggle("on", isF);
+    $("#tabBtnSearch").classList.toggle("on", isQ);
     $("#tabBtnSettings").classList.toggle("on", isS);
     var aw = document.getElementById("appWrap"); if (aw) aw.classList.toggle("tight", isS);
     if (isF) fFetch(function (d) { fRows = d; fRender(); });
     if (isS) { sFill(); sFetch(function () { sFill(); }); }
+    if (isQ) { qFill(); sFetch(function () { qFill(); }); }
   }
   $("#tabBtnBookings").onclick = function () { showView("bookings"); };
   $("#tabBtnFlights").onclick = function () { showView("flights"); };
+  $("#tabBtnSearch").onclick = function () { showView("search"); };
   $("#tabBtnSettings").onclick = function () { showView("settings"); };
 
   flightOptions();
