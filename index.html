@@ -1584,16 +1584,25 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
   }
   /* ---------- قوائم المدن في فورم البحث: بتتغذى من الرحلات اللي في لوحة التحكم ---------- */
   function cityList() {
-    var seen = {}, out = [];
+    var seenName = {}, seenCode = {}, out = [];
     (CFG.flights || []).forEach(function (f) {
       [["fromAr", "fromCode"], ["toAr", "toCode"]].forEach(function (k) {
-        var n = String(f[k[0]] || "").trim();
-        if (!n || seen[n]) return;
-        seen[n] = 1;
-        out.push({ name: n, code: String(f[k[1]] || "").trim().toUpperCase() });
+        var n = String(f[k[0]] || "").replace(/\s+/g, " ").trim();
+        var c = String(f[k[1]] || "").trim().toUpperCase();
+        if (!n || seenName[n]) return;
+        if (c && seenCode[c]) return;
+        seenName[n] = 1;
+        if (c) seenCode[c] = 1;
+        out.push({ name: n, code: c });
       });
     });
     return out;
+  }
+  /* نفس المدينة لو نفس كود المطار، ولو مفيش كود نقارن الاسم */
+  function sameCity(n1, c1, n2, c2) {
+    var a = String(c1 || "").trim().toUpperCase(), b = String(c2 || "").trim().toUpperCase();
+    if (a && b) return a === b;
+    return String(n1 || "").replace(/\s+/g, " ").trim() === String(n2 || "").replace(/\s+/g, " ").trim();
   }
   /* بيملا القائمة بالمدن من غير تكرار، وبيستبعد مدينة «من» من قائمة «إلى» */
   function fillCitySelect(sel, keep, exclude) {
@@ -1608,7 +1617,10 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
   }
   /* الرحلات اللي على الخط المختار (من ← إلى) */
   function routeFlights() {
-    return (CFG.flights || []).filter(function (f) { return f.fromAr === state.hsFrom && f.toAr === state.hsTo; });
+    return (CFG.flights || []).filter(function (f) {
+      return sameCity(f.fromAr, f.fromCode, state.hsFrom, state.hsFromCode) &&
+             sameCity(f.toAr, f.toCode, state.hsTo, state.hsToCode);
+    });
   }
   function uniqDates(list) {
     var seen = {}, out = [];
