@@ -892,7 +892,7 @@ try{if(localStorage.getItem("et_theme")==="dark"){document.documentElement.setAt
 </div>
 
 <!-- ================= PRINT SHEET ================= -->
-<div class="print-sheet" id="printSheet" data-noi18n></div>
+<div class="print-sheet" id="printSheet"></div>
 
 <footer>
   <div class="foot-grid">
@@ -1073,7 +1073,57 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
  "مفيش رحلات عودة على المسار ده": "No return flights on this route",
  "مفيش رحلات على المسار ده": "No flights on this route",
  "مفيش تواريخ متاحة": "No dates available",
+ "مفيش رحلات عودة على المسار ده — اتحوّل لـ«ذهاب فقط»": "No return flights on this route — switched to one way",
+ "مفيش رحلات على المسار ده — اتحوّل لـ«ذهاب فقط»": "No flights on this route — switched to one way",
+ "مفيش رحلات عودة على المسار ده — اختار «ذهاب فقط»": "No return flights on this route — choose one way",
+ "مفيش رحلات على المسار ده دلوقتي": "No flights on this route right now",
+ "الاختيار ده مش متاح دلوقتي": "This option is not available right now",
+ "مفيش رحلات مطابقة دلوقتي": "No matching flights right now",
+ "تم تسجيل الحجز — كمّل التأكيد على واتساب": "Booking saved — complete the confirmation on WhatsApp",
+ "تم إنشاء الحجز، لكن التخزين غير متاح على الجهاز": "Booking created, but storage is not available on this device",
+ "الرحلة دي مش متاحة دلوقتي": "This flight is not available right now",
+ "محتاج نكمل البيانات دي:": "Please complete these fields:",
+
+ "رقم الرحلة": "Flight number",
+ "الأمتعة": "Baggage",
+ "واتساب": "WhatsApp",
+
+ "ملخص الرحلة": "Trip summary",
+ "مواعيد": "Times",
+ "بيانات المسافرين": "Passengers",
+ "رقم البطاقة": "ID number",
+ "الميلاد": "Date of birth",
+ "الإجمالي": "Total",
+ "حساب بنكي": "Bank account",
+ "إنستا باي": "InstaPay",
+ "فودافون كاش": "Vodafone Cash",
+ "مصر للطيران": "EgyptAir",
+ "النيل للطيران": "Nile Air",
+ "شارتر — مباشرة": "Charter — direct",
+ "رحلة مباشرة": "Direct flight",
+ "كجم": "kg",
+ "ج.م": "EGP",
+ "هذا الحجز مبدئي ويتم تأكيده وإصدار التذكرة والدفع مع فريق السفر الاقتصادي على واتساب.": "This booking is provisional; confirmation, payment and ticket issuance are completed with the Economy Travel team on WhatsApp.",
+ "تاريخ الحجز": "Booking date",
+ "ورقة حجز": "Booking sheet",
+ "ورقة حجز — رقم الحجز": "Booking sheet — reference",
+ "الوضع الليلي": "Dark mode",
+ "مطار — السفر الاقتصادي": "Airport — Economy Travel",
+
+ "تغيير اللغة": "Change language",
+ "تقليل": "Decrease",
+ "زيادة": "Increase",
+ "إغلاق": "Close",
+ "14 رقم": "14 digits",
+ "تفاصيل الرحلة — ": "Flight details — ",
+ "رحلة مباشرة": "Direct flight",
+ "ورقة حجز — رقم الحجز": "Booking sheet — reference",
+
  "مفيش رحلات من الوجهة دي للوجهة دي": "No flights between these two destinations",
+ "مفيش رحلات مطابقة للبحث": "No flights match your search",
+ "مفيش رحلات متاحة دلوقتي": "No flights available right now",
+ "جرّب تغيّر المدينة أو التاريخ، أو شوف كل الرحلات المتاحة.": "Try another city or date, or show all available flights.",
+ "تابعنا قريبًا، هنعلن الرحلات الجديدة هنا أول ما تتحدد.": "Follow us — new flights will be announced here as soon as they are set.",
  "شوف كل الرحلات": "Show all flights",
  "رحلة رقم": "Flight",
  "←": "→",
@@ -1420,7 +1470,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     });
   }
   function icon(id, cls) { return '<svg class="ico ' + (cls || "") + '"><use href="#' + id + '"/></svg>'; }
-  function toast(msg) { var t = $("#toast"); $("#toastMsg").textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 3200); }
+  function toast(msg) { var t = $("#toast"); $("#toastMsg").textContent = (LANG === "en" ? trText(msg) : msg); t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 3200); }
   function waLink(text) { return "https://wa.me/" + WA + "?text=" + encodeURIComponent(text); }
 
   /* ---------- storage (Firebase لو متضبط، وإلا localStorage) ---------- */
@@ -1538,7 +1588,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     }
     if (!list.length) {
       grid.innerHTML = routeEmpty
-        ? '<div class="fempty"><b>مفيش رحلات من الوجهة دي للوجهة دي</b><span>مفيش رحلة بين ' + esc(fl.from) + " و" + esc(fl.to) + ' في الوقت الحالي — جرّب وجهة تانية أو شوف كل الرحلات المتاحة.</span><button class="btn btn-ghost" id="fReset" type="button" style="margin-top:16px">شوف كل الرحلات</button></div>'
+        ? '<div class="fempty"><b>مفيش رحلات من الوجهة دي للوجهة دي</b><span>' + esc(noRouteSub(fl.from, fl.to)) + '</span><button class="btn btn-ghost" id="fReset" type="button" style="margin-top:16px">شوف كل الرحلات</button></div>'
         : '<div class="fempty"><b>مفيش رحلات مطابقة للبحث</b><span>جرّب تغيّر المدينة أو التاريخ، أو شوف كل الرحلات المتاحة.</span><button class="btn btn-ghost" id="fReset" type="button" style="margin-top:16px">شوف كل الرحلات</button></div>';
       var rb = $("#fReset"); if (rb) rb.onclick = clearHeroFilter;
       prettyDates(grid);
@@ -1791,6 +1841,13 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     });
     return out.sort();
   }
+  /* جملة «مفيش رحلة بين المدينتين» بلغة الموقع الحالية */
+  function cityOut(n) { return LANG === "en" ? trText(String(n || "")) : String(n || ""); }
+  function noRouteSub(from, to) {
+    return LANG === "en"
+      ? "No flight between " + cityOut(from) + " and " + cityOut(to) + " right now — try another destination or show all flights."
+      : "مفيش رحلة بين " + (from || "") + " و" + (to || "") + " في الوقت الحالي — جرّب وجهة تانية أو شوف كل الرحلات المتاحة.";
+  }
   /* فيه أي رحلة بين المدينتين دول؟ */
   function routeHasFlights(from, to) {
     if (!from || !to) return true;
@@ -1924,7 +1981,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
       renderFlights();
       scrollToFirstResult();
       var found = document.querySelectorAll("#flightGrid .fcard").length;
-      if (found) toast("لقينا " + found + " رحلة مطابقة");
+      if (found) toast(LANG === "en" ? ("Found " + found + (found === 1 ? " matching flight" : " matching flights")) : ("لقينا " + found + " رحلة مطابقة"));
       else if (!routeHasFlights(state.hsFrom, state.hsTo)) toast("مفيش رحلات من الوجهة دي للوجهة دي");
       else toast("مفيش رحلات مطابقة دلوقتي");
     };
@@ -2039,6 +2096,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     $("#sumBagRow").style.display = bag ? "" : "none";
     $("#sumPrice").textContent = money(f.price);
     $("#sumChild").textContent = money(f.childPrice || f.price);
+    relang();
     $("#sumInfant").textContent = money(f.infantPrice || 0);
     $("#sumPay").textContent = state.payment ? payLabel(state.payment) : "—";
     $("#sumTotal").textContent = money(total());
@@ -2258,6 +2316,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
       "<table><thead>" + head + "</thead><tbody>" + rows + "</tbody></table>" +
       '<div class="ps-total"><span>الإجمالي (' + paxSummary(b) + ")</span><b>" + money(b.total) + "</b></div>" +
       '<div class="ps-foot">هذا الحجز مبدئي ويتم تأكيده وإصدار التذكرة والدفع مع فريق السفر الاقتصادي على واتساب.<br>رقم الحجز: ' + esc(b.ref) + " — تاريخ الحجز: " + fmtDate(b.createdAt.slice(0, 10)) + " — واتساب: <span dir=\"ltr\" style=\"unicode-bidi:isolate\">" + esc(CFG.whatsappDisplay || "") + "</span></div>";
+    relang();
   }
   function printBooking(b) { buildSheet(b); setTimeout(function () { window.print(); }, 120); }
 
