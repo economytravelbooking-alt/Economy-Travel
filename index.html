@@ -1123,6 +1123,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
  "مفيش رحلات مطابقة للبحث": "No flights match your search",
  "مفيش رحلات متاحة دلوقتي": "No flights available right now",
  "جرّب تغيّر المدينة أو التاريخ، أو شوف كل الرحلات المتاحة.": "Try another city or date, or show all available flights.",
+ "جرّب تغيّر المدينة أو التاريخ، أو ابحث عن رحلة أخرى.": "Try another city or date, or search for another flight.",
  "تابعنا قريبًا، هنعلن الرحلات الجديدة هنا أول ما تتحدد.": "Follow us — new flights will be announced here as soon as they are set.",
  "شوف كل الرحلات": "Show all flights",
  "البحث عن رحلة أخرى": "Search for another flight",
@@ -1592,7 +1593,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     if (!list.length) {
       grid.innerHTML = routeEmpty
         ? '<div class="fempty"><b>مفيش رحلات من الوجهة دي للوجهة دي</b><span>' + esc(noRouteSub(fl.from, fl.to)) + '</span><button class="btn btn-red" id="fReset" type="button" style="margin-top:18px">البحث عن رحلة أخرى</button></div>'
-        : '<div class="fempty"><b>مفيش رحلات مطابقة للبحث</b><span>جرّب تغيّر المدينة أو التاريخ، أو شوف كل الرحلات المتاحة.</span><button class="btn btn-red" id="fReset" type="button" style="margin-top:18px">البحث عن رحلة أخرى</button></div>';
+        : '<div class="fempty"><b>مفيش رحلات مطابقة للبحث</b><span>جرّب تغيّر المدينة أو التاريخ، أو ابحث عن رحلة أخرى.</span><button class="btn btn-red" id="fReset" type="button" style="margin-top:18px">البحث عن رحلة أخرى</button></div>';
       var rb = $("#fReset"); if (rb) rb.onclick = clearHeroFilter;
       prettyDates(grid);
       applyLang();
@@ -1848,8 +1849,8 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
   function cityOut(n) { return LANG === "en" ? trText(String(n || "")) : String(n || ""); }
   function noRouteSub(from, to) {
     return LANG === "en"
-      ? "No flight between " + cityOut(from) + " and " + cityOut(to) + " right now — try another destination or show all flights."
-      : "مفيش رحلة بين " + (from || "") + " و" + (to || "") + " في الوقت الحالي — جرّب وجهة تانية أو شوف كل الرحلات المتاحة.";
+      ? "No flight between " + cityOut(from) + " and " + cityOut(to) + " right now — try another destination or search for another flight."
+      : "مفيش رحلة بين " + (from || "") + " و" + (to || "") + " في الوقت الحالي — جرّب وجهة تانية أو ابحث عن رحلة أخرى.";
   }
   /* فيه أي رحلة بين المدينتين دول؟ */
   function routeHasFlights(from, to) {
