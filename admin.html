@@ -127,6 +127,7 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .qgrid{display:grid;grid-template-columns:1.5fr .62fr 1.5fr .62fr;gap:12px}
 .qgrid3{grid-template-columns:1fr 1fr 1fr;margin-top:12px}
+.qgrid4{grid-template-columns:1fr 1fr 1fr .8fr;margin-top:12px}
 .qgrid label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:#4b5563}
 .qgrid input,.qgrid select{border:1px solid #d8dce2;border-radius:9px;padding:9px 11px;font:inherit;font-size:13.5px;color:#12161c;background:#fff;width:100%}
 .qgrid input:focus,.qgrid select:focus{outline:none;border-color:#e11d33;box-shadow:0 0 0 3px rgba(225,29,51,.09)}
@@ -151,7 +152,7 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
 .fchk small{display:block;font-size:11.5px;font-weight:600;color:#8a919c;margin-top:2px}
 .mfoot{display:flex;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid #eceef1}
 .mfoot .btn{flex:1;justify-content:center}
-@media (max-width:700px){.fgrid{grid-template-columns:1fr}.qgrid,.qgrid3{grid-template-columns:1fr 1fr}}
+@media (max-width:700px){.fgrid{grid-template-columns:1fr}.qgrid,.qgrid3,.qgrid4{grid-template-columns:1fr 1fr}}
 @media (max-width:900px){
   .tabs{overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
   .tabs button{flex:0 0 auto;padding:9px 14px;font-size:13px}
@@ -327,12 +328,13 @@ table.pax td.em{white-space:normal;word-break:break-all;font-size:11px;max-width
       <label>«إلى» — اسم المدينة<input id="qTo" placeholder="أسوان"></label>
       <label>«إلى» — كود المطار<input id="qToCode" dir="ltr" style="text-align:left" maxlength="4" placeholder="ASW"></label>
     </div>
-    <div class="qgrid qgrid3">
+    <div class="qgrid qgrid4">
       <label>نوع الرحلة<select id="qTrip"><option value="round">ذهاب وعودة</option><option value="oneway">ذهاب فقط</option></select></label>
       <label>تاريخ الذهاب<input id="qDepart" type="date"></label>
       <label id="qRetWrap">تاريخ الرجوع<input id="qReturn" type="date"></label>
+      <label>رقم الرحلة (اختياري)<input id="qFlightNo" dir="ltr" style="text-align:left" placeholder="ET 512"></label>
     </div>
-    <p class="muted" style="font-size:12.5px;margin:2px 0 16px">لو سبت التواريخ فاضية، الموقع هيستخدم تاريخ النهاردة للذهاب وبعده 5 أيام للرجوع. كود المطار اختياري، ولو سيبته فاضي الموقع هيجيبه من رحلة بنفس المدينة.</p>
+    <p class="muted" style="font-size:12.5px;margin:2px 0 16px">لو سبت التواريخ فاضية، الموقع هيستخدم تاريخ النهاردة للذهاب وبعده 5 أيام للرجوع. كود المطار اختياري، ولو سيبته فاضي الموقع هيجيبه من رحلة بنفس المدينة. رقم الرحلة كمان اختياري — لو سيبته فاضي، الشريط هيعرض رقم الرحلة نفسها.</p>
     <div class="mfoot">
       <button class="btn btn-red" id="qSave">حفظ الرحلة المثبتة</button>
     </div>
@@ -1133,6 +1135,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     if ($("#qTrip")) $("#qTrip").value = sd.trip === "oneway" ? "oneway" : "round";
     if ($("#qDepart")) $("#qDepart").value = sd.depart || "";
     if ($("#qReturn")) $("#qReturn").value = sd.ret || "";
+    if ($("#qFlightNo")) $("#qFlightNo").value = sd.flightNo || "";
     qTripToggle();
   }
   if ($("#qTrip")) $("#qTrip").onchange = qTripToggle;
@@ -1144,7 +1147,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     if (!from || !to) { toast("اكتب اسم المدينة في «من» و«إلى»"); return; }
     if (trip === "round" && dep && ret && ret < dep) { toast("تاريخ الرجوع قبل تاريخ الذهاب"); return; }
     var obj = Object.assign({}, sCache || sLocal() || {}, {
-      search: { from: from, fromCode: fromCode, to: to, toCode: toCode, trip: trip, depart: dep, ret: ret }
+      search: { from: from, fromCode: fromCode, to: to, toCode: toCode, trip: trip, depart: dep, ret: ret, flightNo: ($("#qFlightNo") ? $("#qFlightNo").value.trim() : "") }
     });
     sCache = obj;
     sPersist(obj, function (cloudOk, localOk) {
