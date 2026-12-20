@@ -1550,7 +1550,8 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     el.style.display = "inline-flex";
     /* لو فيه رحلة بنفس المسار نروح لحجزها، وإلا الشريط يودّي لقسم الرحلات */
     el.setAttribute("href", match ? "#book/" + match.id : "#flights");
-    var no = match && match.details && match.details.flightNo ? match.details.flightNo : "";
+    var custom = (CFG.search && CFG.search.flightNo) ? String(CFG.search.flightNo).trim() : "";
+    var no = custom || (match && match.details && match.details.flightNo ? match.details.flightNo : "");
     txt.textContent = (no ? "رحلة رقم " + no + " | " : "") + cityLabel(from, c1) + " ← " + cityLabel(to, c2);
   }
   /* تواريخ افتراضية: الذهاب النهاردة، والرجوع بعد 5 أيام */
