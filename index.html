@@ -1410,36 +1410,6 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
         .catch(function () { cb(local ? keepUpcoming(local) : null); });
     } else cb(local ? keepUpcoming(local) : null);
   }
-  /* ---------- الوجهات اللي بتتضاف من لوحة التحكم ---------- */
-  var DKEY = "et_dest_v1";
-  function localDest() { try { var v = JSON.parse(localStorage.getItem(DKEY) || "null"); return Array.isArray(v) ? v : null; } catch (e) { return null; } }
-  function loadStoreDest(cb) {
-    var f = CFG.firebase || {}, local = localDest();
-    if (f.apiKey && f.projectId) {
-      function ld(src) { return new Promise(function (res, rej) { var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
-      ld("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
-        .then(function () { return ld("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"); })
-        .then(function () { if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(f); return firebase.firestore().collection("destinations").get(); })
-        .then(function (snap) { var out = []; snap.forEach(function (d) { out.push(d.data()); }); cb(out); })
-        .catch(function () { cb(local || []); });
-    } else cb(local || []);
-  }
-
-  /* ---------- تواريخ بتتضاف من لوحة التحكم ---------- */
-  var TKEY = "et_dates_v1";
-  function localDates() { try { var v = JSON.parse(localStorage.getItem(TKEY) || "null"); return Array.isArray(v) ? v : null; } catch (e) { return null; } }
-  function loadStoreDates(cb) {
-    var f = CFG.firebase || {}, local = localDates();
-    if (f.apiKey && f.projectId) {
-      function ld(src) { return new Promise(function (res, rej) { var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
-      ld("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
-        .then(function () { return ld("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"); })
-        .then(function () { if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(f); return firebase.firestore().collection("dates").get(); })
-        .then(function (snap) { var out = []; snap.forEach(function (d) { out.push(d.data()); }); cb(out); })
-        .catch(function () { cb(local || []); });
-    } else cb(local || []);
-  }
-
   /* ---------- إعدادات الموقع (بتتحفظ من لوحة التحكم) ---------- */
   var SKEY = "et_settings_v1";
   function localSettings() { try { var v = JSON.parse(localStorage.getItem(SKEY) || "null"); return (v && typeof v === "object") ? v : null; } catch (e) { return null; } }
@@ -1609,8 +1579,6 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
   function cityCode(name) {
     var n = String(name || "").trim();
     if (!n) return "";
-    var dst = (CFG.destinations || []).filter(function (d) { return String(d.cityAr || "").trim() === n; })[0];
-    if (dst && dst.code) return String(dst.code).trim().toUpperCase();
     var hit = (CFG.flights || []).filter(function (f) { return f.fromAr === n || f.toAr === n; })[0];
     if (!hit) return "";
     return hit.fromAr === n ? (hit.fromCode || "") : (hit.toCode || "");
@@ -1737,8 +1705,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
       if (c) seenCode[c] = 1;
       out.push({ name: n, code: c });
     }
-    /* الوجهات المضافة من لوحة التحكم الأول، وبعدها مدن الرحلات */
-    (CFG.destinations || []).forEach(function (d) { add(d.cityAr || d.name, d.code); });
+    /* مدن الرحلات */
     (CFG.flights || []).forEach(function (f) {
       add(f.fromAr, f.fromCode);
       add(f.toAr, f.toCode);
@@ -1777,8 +1744,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
     return out.sort();
   }
   function departDates() {
-    var extra = (CFG.dates || []).map(function (d) { return typeof d === "string" ? d : (d && d.date); });
-    return uniqDates(extra.concat(routeFlights().map(function (f) { return f.depart; })));
+    return uniqDates(routeFlights().map(function (f) { return f.depart; }));
   }
   function returnDates() {
     var dep = state.hsDepart || "";
@@ -2302,16 +2268,6 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
   wireHeroSearch();
   wire();
   loadFirebase(function (store) { db = store; loadSettingsRemote(store); });
-  loadStoreDest(function (list) {
-    CFG.destinations = list || [];
-    try { localStorage.setItem(DKEY, JSON.stringify(CFG.destinations)); } catch (e) {}
-    if ($("#hsForm")) { hsDefaults(); renderHeroStrip(); }
-  });
-  loadStoreDates(function (list) {
-    CFG.dates = (list || []).filter(function (d) { return d && d.date; });
-    try { localStorage.setItem(TKEY, JSON.stringify(CFG.dates)); } catch (e) {}
-    if ($("#hsForm")) { hsSyncDates(); hsRenderStatic(); }
-  });
   loadStoreFlights(function (list) {
     if (!list) return;
     CFG.flights = list;
