@@ -123,6 +123,9 @@ input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
 .hs-dd:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:7px}
 .hs-menu{position:absolute;top:calc(100% + 7px);right:-1px;left:-1px;z-index:80;background:#fff;border:1px solid #e3e7ee;border-radius:11px;box-shadow:0 18px 40px rgba(6,10,18,.18);padding:5px;max-height:min(360px,54vh);overflow:auto;overscroll-behavior:contain;display:none}
 .hs-menu.open{display:block}
+/* القائمة المفتوحة بتطلع فوق أي عنصر في الصفحة (بره حدود الهيرو) */
+.hs-menu.floating{position:fixed;right:auto;left:auto;z-index:110;max-height:min(360px,54vh)}
+.hero.dd-open{z-index:30}
 .hs-opt{padding:9px 11px;border-radius:8px;font:600 13px 'Cairo',sans-serif;color:#12161c;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hs-opt:hover,.hs-opt.act{background:#f4f6f9}
 .hs-opt[aria-selected="true"]{background:var(--red-soft);color:var(--red);font-weight:700}
@@ -1710,12 +1713,31 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
       if (!hit && api.opts.length) { api.value = api.opts[0].value; hit = api.opts[0]; }
       txt.textContent = hit ? tlab(hit.label) : tlab(api.emptyText);
       btn.classList.toggle("empty", !api.opts.length);
+      if (open) placeMenu();
     }
     function highlight() {
       var els = menu.querySelectorAll(".hs-opt");
       Array.prototype.forEach.call(els, function (el, i) { el.classList.toggle("act", i === active); });
       if (active >= 0 && els[active] && els[active].scrollIntoView) els[active].scrollIntoView({ block: "nearest" });
     }
+    /* القائمة بتتحرك كطبقة ثابتة فوق الصفحة كلها عشان متتقصّش من حدود الهيرو */
+    var heroBox = field.closest ? field.closest(".hero") : null;
+    function placeMenu() {
+      if (!open) return;
+      var r = field.getBoundingClientRect();
+      menu.classList.add("floating");
+      menu.style.left = Math.round(r.left) + "px";
+      menu.style.right = "auto";
+      menu.style.width = Math.round(r.width) + "px";
+      menu.style.top = Math.round(r.bottom + 7) + "px";
+      var avail = window.innerHeight - r.bottom - 16;
+      menu.style.maxHeight = Math.max(150, Math.min(360, avail)) + "px";
+    }
+    function unplaceMenu() {
+      menu.classList.remove("floating");
+      menu.style.left = ""; menu.style.right = ""; menu.style.width = ""; menu.style.top = ""; menu.style.maxHeight = "";
+    }
+    function onMove() { placeMenu(); }
     function openMenu() {
       if (open) return;
       /* نعيد بناء القائمة لحظة الفتح عشان تبقى دايمًا من الرحلات الحالية */
@@ -1724,12 +1746,20 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
       open = true;
       menu.classList.add("open");
       btn.setAttribute("aria-expanded", "true");
+      if (heroBox) heroBox.classList.add("dd-open");
+      placeMenu();
+      window.addEventListener("scroll", onMove, true);
+      window.addEventListener("resize", onMove);
       active = Math.max(0, api.opts.map(function (o) { return o.value; }).indexOf(api.value));
       highlight();
     }
     function closeMenu() {
       open = false;
       menu.classList.remove("open");
+      unplaceMenu();
+      if (heroBox) heroBox.classList.remove("dd-open");
+      window.removeEventListener("scroll", onMove, true);
+      window.removeEventListener("resize", onMove);
       btn.setAttribute("aria-expanded", "false");
       active = -1;
     }
