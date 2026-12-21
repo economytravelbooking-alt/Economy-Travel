@@ -2015,7 +2015,7 @@ window.ET_DEFAULTS = JSON.parse(JSON.stringify(window.ET_CONFIG));
       renderFlights();
       scrollToFirstResult();
       var found = document.querySelectorAll("#flightGrid .fcard").length;
-      if (found) toast(LANG === "en" ? ("Found " + found + (found === 1 ? " matching flight" : " matching flights")) : ("لقينا " + found + " رحلة مطابقة"));
+      if (found) toast(LANG === "en" ? ("Found " + found + (found === 1 ? " matching flight" : " matching flights")) : ("يوجد " + found + " رحلة مطابقة"));
       else if (!routeHasFlights(state.hsFrom, state.hsTo)) toast("مفيش رحلات من الوجهة دي للوجهة دي");
       else toast("مفيش رحلات مطابقة دلوقتي");
     };
